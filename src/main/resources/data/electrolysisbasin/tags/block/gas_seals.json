@@ -1,0 +1,18 @@
+{
+  "values": [
+    "createcraftedbeginning:airtight_pump",
+    "createcraftedbeginning:airtight_regulator_pump",
+    "createcraftedbeginning:shaft_driven_airtight_pump",
+    "createcraftedbeginning:airtight_pipe",
+    "createcraftedbeginning:smart_airtight_pipe",
+    "createcraftedbeginning:airtight_valve",
+    "createcraftedbeginning:airtight_check_valve",
+    "createcraftedbeginning:airtight_flowmeter",
+    "createcraftedbeginning:airtight_manometer",
+    "createcraftedbeginning:airtight_hatch",
+    "createcraftedbeginning:airtight_tank",
+    "createcraftedbeginning:horizontal_airtight_tank",
+    "createcraftedbeginning:creative_airtight_tank",
+    "createcraftedbeginning:airtight_engine"
+  ]
+}

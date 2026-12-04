@@ -1,0 +1,17 @@
+{
+  "itemGroup.electrolysisbasin.main": "机械动力：电解工作盆",
+  "block.electrolysisbasin.electrolysis_basin": "电解工作盆",
+  "electrolysisbasin.recipe.electrolysis": "电解",
+  "electrolysisbasin.gui.header": "电解工作盆",
+  "electrolysisbasin.gui.no_recipe": "没有匹配的电解液",
+  "electrolysisbasin.gui.blocked": "输出已满",
+  "electrolysisbasin.gui.contents": "内容物：",
+  "electrolysisbasin.jei.cell": "电解电压 %s V ｜ 槽电阻 %s Ω",
+  "gas.electrolysisbasin.hydrogen": "氢气",
+  "gas.electrolysisbasin.oxygen": "氧气",
+  "gas.electrolysisbasin.chlorine": "氯气",
+  "electrolysisbasin.gui.venting": "气体逸散中",
+  "electrolysisbasin.gui.cell": "电解槽：",
+  "electrolysisbasin.gui.cell.voltage": "电压 %s V",
+  "electrolysisbasin.gui.cell.resistance": "电阻 %s Ω"
+}

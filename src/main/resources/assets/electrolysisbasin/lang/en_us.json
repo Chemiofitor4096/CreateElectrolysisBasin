@@ -1,0 +1,17 @@
+{
+  "itemGroup.electrolysisbasin.main": "Create Electrolysis Basin",
+  "block.electrolysisbasin.electrolysis_basin": "Electrolysis Basin",
+  "electrolysisbasin.recipe.electrolysis": "Electrolysis",
+  "electrolysisbasin.gui.header": "Electrolysis Basin",
+  "electrolysisbasin.gui.no_recipe": "No matching electrolyte",
+  "electrolysisbasin.gui.blocked": "Output is full",
+  "electrolysisbasin.gui.contents": "Contents:",
+  "electrolysisbasin.jei.cell": "Cell voltage %s V | resistance %s Ω",
+  "gas.electrolysisbasin.hydrogen": "Hydrogen",
+  "gas.electrolysisbasin.oxygen": "Oxygen",
+  "gas.electrolysisbasin.chlorine": "Chlorine",
+  "electrolysisbasin.gui.venting": "Gas venting",
+  "electrolysisbasin.gui.cell": "Electrolysis cell:",
+  "electrolysisbasin.gui.cell.voltage": "Voltage %s V",
+  "electrolysisbasin.gui.cell.resistance": "Resistance %s Ω"
+}

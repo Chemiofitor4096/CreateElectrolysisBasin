@@ -1,0 +1,24 @@
+{
+  "type": "electrolysisbasin:electrolysis",
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "amount": 250,
+      "fluid": "minecraft:water"
+    }
+  ],
+  "results": [],
+  "gas_results": [
+    {
+      "id": "electrolysisbasin:hydrogen",
+      "amount": 500
+    },
+    {
+      "id": "electrolysisbasin:oxygen",
+      "amount": 250
+    }
+  ],
+  "voltage": 6.0,
+  "resistance": 3.0,
+  "charge": 48.25
+}

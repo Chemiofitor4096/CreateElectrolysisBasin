@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "electrolysisbasin:block/electrolysis_basin",
+      "y": 180
+    },
+    "facing=south": {
+      "model": "electrolysisbasin:block/electrolysis_basin"
+    },
+    "facing=west": {
+      "model": "electrolysisbasin:block/electrolysis_basin",
+      "y": 90
+    },
+    "facing=east": {
+      "model": "electrolysisbasin:block/electrolysis_basin",
+      "y": 270
+    }
+  }
+}

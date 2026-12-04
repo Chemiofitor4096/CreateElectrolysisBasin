@@ -1,0 +1,58 @@
+modLoader = "javafml"
+loaderVersion = "${loader_version_range}"
+license = "${mod_license}"
+
+[[mods]]
+modId = "${mod_id}"
+version = "${mod_version}"
+displayName = "${mod_name}"
+displayURL = "https://github.com/Chemiofitor4096/CreateElectrolysisBasin"
+authors = "Chemiofitor"
+description = '''
+An electrolysis basin for Create, powered by Create: Power Grid.
+'''
+
+[[dependencies.${mod_id}]]
+modId = "neoforge"
+type = "required"
+versionRange = "[${neo_version},)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft_version_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "create"
+type = "required"
+versionRange = "[6.0.10,6.1.0)"
+ordering = "AFTER"
+side = "BOTH"
+
+# 交错电网（Create: Power Grid）：电解靠它供电，硬依赖
+[[dependencies.${mod_id}]]
+modId = "powergrid"
+type = "required"
+versionRange = "[0.6.2,)"
+ordering = "AFTER"
+side = "BOTH"
+
+# 机巧新生（Create Crafted Beginning）：电解产物的气体系统，硬依赖
+[[dependencies.${mod_id}]]
+modId = "createcraftedbeginning"
+type = "required"
+versionRange = "[${crafted_beginning_version},)"
+ordering = "AFTER"
+side = "BOTH"
+
+# JEI 只在客户端提供配方查看，缺了也能进游戏
+[[dependencies.${mod_id}]]
+modId = "jei"
+type = "optional"
+versionRange = "[19.0.0,)"
+ordering = "AFTER"
+side = "CLIENT"
