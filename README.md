@@ -73,8 +73,8 @@ src/generated/resources/         -- runData 输出（尚未接入数据生成）
 ServerEvents.recipes(event => {
     event.recipes.electrolysisbasin.electrolysis(
         [Fluid.of('minecraft:water', 250)],                     // 输入：物品 / 流体混放
-        [EBGas.of('electrolysisbasin:hydrogen', 500),           // 产出气体
-         EBGas.of('electrolysisbasin:oxygen', 250)],
+        [CCBGas.of('electrolysisbasin:hydrogen', 500),           // 产出气体
+         CCBGas.of('electrolysisbasin:oxygen', 250)],
         6.0,    // 分解电压 E0（V）
         3.0,    // 槽电阻 R（Ω）
         48.25   // 每批所需电荷（C）
@@ -82,8 +82,9 @@ ServerEvents.recipes(event => {
 })
 ```
 
+- 气体用机巧新生自己的 `CCBGas.of(id, 数量)`（本模组也注册了一个等价的 `EBGas` 别名）
 - 物品产物：`.results([Item.of('minecraft:copper_ingot', 2)])`
-- 气体原料：`.gasInputs([EBGas.of('minecraft:...', 100)])`
+- 气体原料：`.gasInputs([CCBGas.of('minecraft:...', 100)])`
 - 完整示例见 [docs/kubejs-example.js](docs/kubejs-example.js)
 
 ## 文档

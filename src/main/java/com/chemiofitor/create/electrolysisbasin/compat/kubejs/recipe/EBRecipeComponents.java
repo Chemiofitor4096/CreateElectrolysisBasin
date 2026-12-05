@@ -16,6 +16,7 @@ import dev.latvian.mods.kubejs.util.JsonUtils;
 import dev.latvian.mods.rhino.type.TypeInfo;
 
 import net.ty.createcraftedbeginning.api.gas.GasStack;
+import net.ty.createcraftedbeginning.compat.kubejs.recipe.GasRecipeValue;
 import net.ty.createcraftedbeginning.recipe.gas.GasRecipeRequirement;
 
 /**
@@ -39,6 +40,9 @@ public final class EBRecipeComponents {
 			public GasStack wrap(RecipeScriptContext cx, Object from) {
 				if (from instanceof EBGasValue gas)
 					return gas.asStack();
+				// 机巧新生自己的 CCBGas.of(...) 也要能用
+				if (from instanceof GasRecipeValue gas)
+					return gas.asStack();
 				if (from instanceof GasStack gas)
 					return gas.copy();
 				return codec().parse(cx.ops().json(), JsonUtils.of(cx.cx(), from))
@@ -52,6 +56,8 @@ public final class EBRecipeComponents {
 			@Override
 			public GasRecipeRequirement wrap(RecipeScriptContext cx, Object from) {
 				if (from instanceof EBGasValue gas)
+					return gas.asIngredient();
+				if (from instanceof GasRecipeValue gas)
 					return gas.asIngredient();
 				if (from instanceof GasRecipeRequirement requirement)
 					return requirement;

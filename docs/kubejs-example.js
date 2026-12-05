@@ -8,8 +8,8 @@ ServerEvents.recipes(event => {
     event.recipes.electrolysisbasin.electrolysis(
         [Fluid.of('minecraft:water', 500)],
         [
-            EBGas.of('electrolysisbasin:hydrogen', 1000),
-            EBGas.of('electrolysisbasin:oxygen', 500)
+            CCBGas.of('electrolysisbasin:hydrogen', 1000),
+            CCBGas.of('electrolysisbasin:oxygen', 500)
         ],
         6.0,   // 分解电压 E0（V）
         3.0,   // 槽电阻 R（Ω）
@@ -22,7 +22,7 @@ ServerEvents.recipes(event => {
             Fluid.of('minecraft:water', 1000),
             '#c:raw_materials/copper'
         ],
-        [EBGas.of('electrolysisbasin:oxygen', 500)],
+        [CCBGas.of('electrolysisbasin:oxygen', 500)],
         8.0,
         4.5,
         96.5
