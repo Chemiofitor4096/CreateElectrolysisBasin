@@ -16,7 +16,14 @@ public class EBBlocks {
 		.properties(p -> p.noOcclusion()
 			.mapColor(MapColor.COLOR_GRAY))
 		.transform(pickaxeOnly())
-		.simpleItem()
+		// 方块状态和物品模型是手写的（自定义盆形模型），这里不给 Registrate 生成，
+		// 否则它会按方块 id 去找 block/electrolysis_basin 贴图并覆盖我们的模型。
+		.blockstate((ctx, provider) -> {
+		})
+		.item()
+		.model((ctx, provider) -> {
+		})
+		.build()
 		.register();
 
 	public static void register() {

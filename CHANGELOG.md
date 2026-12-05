@@ -3,6 +3,44 @@
 所有值得记录的改动都会写在这里。格式参考 [Keep a Changelog](https://keepachangelog.com/)，版本号遵循语义化版本。
 All notable changes are documented here. Format follows Keep a Changelog; versions use semantic versioning.
 
+## [0.1.1] — 2026-12-05
+
+Ponder 教程、数据生成，以及护目镜状态提示的修正。
+
+Ponder tutorials, data generation, and a fix for the goggles status line.
+
+### 中文
+
+#### 新增
+
+- **Ponder 教程**：新增「用工作盆电解流体」场景（`electrolysis_basin.nbt` 结构 + 分镜）与「电解」索引分组，中英文案齐备。
+- **数据生成**：`gradlew runData` 现已可用。英文语言文件（含 Ponder 文本，通过 `PonderIndex.getLangAccess().provideLang` 导出）、掉落物表与 `mineable/pickaxe` 标签改由 datagen 产出，生成物提交在 `src/generated/resources`。
+
+#### 修复
+
+- 护目镜在**没有通电、没有在反应**时也会显示「气体逸散中」——现在只有确实在通流（`|I| > 0.01 A`）且输出未堵塞时才提示。
+
+#### 变更
+
+- `EBBlocks` 的方块状态与物品模型不再交给 Registrate 生成（会按方块 id 找贴图并覆盖自定义模型），改由手写 JSON 提供。
+- 掉落物表与挖掘标签从 `src/main/resources` 移出，统一由 datagen 管理，避免同名文件冲突。
+
+### English
+
+#### Added
+
+- **Ponder tutorials**: a new "Electrolyzing Fluids with the Electrolysis Basin" scene (`electrolysis_basin.nbt` structure + storyboard) and an "Electrolysis" index tag, with both Chinese and English text.
+- **Data generation**: `gradlew runData` now works. The English language file (including Ponder text, exported via `PonderIndex.getLangAccess().provideLang`), the loot table and the `mineable/pickaxe` tag are generated into `src/generated/resources`.
+
+#### Fixed
+
+- The goggles showed "Gas venting" even when the basin had no power and was not reacting; the line now requires actual current (`|I| > 0.01 A`) and an unblocked output.
+
+#### Changed
+
+- Blockstate and item model generation for `EBBlocks` is disabled in Registrate (it looked up textures by block id and would overwrite the custom model); they stay as hand-written JSON.
+- The loot table and mining tag moved out of `src/main/resources` and are now produced by datagen, avoiding duplicate file entries.
+
 ## [0.1.0] — 2026-12-04
 
 首个可玩版本：电解工作盆、真实电学模型、法拉第计量与气体输出。

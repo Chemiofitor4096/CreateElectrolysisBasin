@@ -258,7 +258,9 @@ public class ElectrolysisBasinBlockEntity extends ElectricBlockEntity implements
 			accumulatedCharge = 0;
 
 		displayHasRecipe = best != null;
-		displayVenting = best != null && !best.getGasResults().isEmpty() && canVent();
+		// 只有真的在通流、且在产出气体时才提示逸散
+		displayVenting = best != null && !best.getGasResults().isEmpty() && canVent()
+			&& !outputBlocked && Math.abs(displayCurrent) > 0.01f;
 		if (best != null) {
 			displayRecipeVoltage = (float) best.voltage();
 			displayRecipeResistance = (float) best.resistance();
@@ -486,7 +488,7 @@ public class ElectrolysisBasinBlockEntity extends ElectricBlockEntity implements
 	 * 反应时的气泡：只在客户端跑，电流和液面都是同步下来的值。
 	 * 有电流 + 电解液时，从液面上冒一点气泡。
 	 */
-	private void spawnBubbles() {
+	public void spawnBubbles() {
 		if (Math.abs(displayCurrent) < 0.01f)
 			return;
 		if (inputTank == null || inputTank.isEmpty())

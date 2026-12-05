@@ -13,5 +13,12 @@
   "electrolysisbasin.gui.venting": "气体逸散中",
   "electrolysisbasin.gui.cell": "电解槽：",
   "electrolysisbasin.gui.cell.voltage": "电压 %s V",
-  "electrolysisbasin.gui.cell.resistance": "电阻 %s Ω"
+  "electrolysisbasin.gui.cell.resistance": "电阻 %s Ω",
+  "electrolysisbasin.ponder.tag.electrolysis": "电解",
+  "electrolysisbasin.ponder.tag.electrolysis.description": "把电能变成化学产物的组件",
+  "electrolysisbasin.ponder.electrolyze.header": "使用工作盆电解流体",
+  "electrolysisbasin.ponder.electrolyze.text_1": "电解工作盆可以容纳物品、流体和气体进行加工",
+  "electrolysisbasin.ponder.electrolyze.text_2": "它不会自动输出产物",
+  "electrolysisbasin.ponder.electrolyze.text_3": "接上合适的电压后开始工作",
+  "electrolysisbasin.ponder.electrolyze.text_4": "上方没有完整方块或者集气方块时，气体就会逸散"
 }

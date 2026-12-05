@@ -4,7 +4,8 @@ out/
 run/
 run-data/
 logs/
-src/generated/
 *.iml
 .idea/
 .refs/
+# datagen 缓存
+.cache/
