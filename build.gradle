@@ -1,6 +1,7 @@
 plugins {
     id 'java-library'
     id 'idea'
+    id 'maven-publish'
     id 'net.neoforged.moddev' version '2.0.141'
 }
 
@@ -143,4 +144,50 @@ neoForge.ideSyncTask generateModMetadata
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+}
+
+// ---- Maven 发布 ----
+// 发布到 Kessoku Tea Time 的 maven：https://maven.kessokuteatime.work/releases
+// 需要环境变量 K_MAVEN_USERNAME / K_MAVEN_TOKEN；只发本地仓库用 publishToMavenLocal。
+tasks.register('sourcesJar', Jar) {
+    archiveClassifier.set('sources')
+    from sourceSets.main.allJava
+    from sourceSets.main.resources
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            // moddev 的 jar 任务产物就是正式 jar（build/libs/<mod_id>-<version>.jar）
+            artifact tasks.named('jar')
+            artifact tasks.named('sourcesJar')
+
+            pom {
+                groupId = mod_group_id
+                artifactId = mod_id
+                version = mod_version
+
+                url = "https://github.com/Chemiofitor4096/CreateElectrolysisBasin"
+                description = "An electrolysis basin for Create, powered by Create: Power Grid."
+                licenses {
+                    license {
+                        name = "MIT License"
+                        url = "https://opensource.org/licenses/MIT"
+                    }
+                }
+            }
+        }
+    }
+
+    repositories {
+        mavenLocal()
+        maven {
+            name = "KessokuMaven"
+            url = "https://maven.kessokuteatime.work/releases"
+            credentials {
+                username = System.getenv("K_MAVEN_USERNAME")
+                password = System.getenv("K_MAVEN_TOKEN")
+            }
+        }
+    }
 }
