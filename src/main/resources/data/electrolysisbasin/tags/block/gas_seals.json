@@ -1,18 +1,60 @@
 {
   "values": [
-    "createcraftedbeginning:airtight_pump",
-    "createcraftedbeginning:airtight_regulator_pump",
-    "createcraftedbeginning:shaft_driven_airtight_pump",
-    "createcraftedbeginning:airtight_pipe",
-    "createcraftedbeginning:smart_airtight_pipe",
-    "createcraftedbeginning:airtight_valve",
-    "createcraftedbeginning:airtight_check_valve",
-    "createcraftedbeginning:airtight_flowmeter",
-    "createcraftedbeginning:airtight_manometer",
-    "createcraftedbeginning:airtight_hatch",
-    "createcraftedbeginning:airtight_tank",
-    "createcraftedbeginning:horizontal_airtight_tank",
-    "createcraftedbeginning:creative_airtight_tank",
-    "createcraftedbeginning:airtight_engine"
+    {
+      "id": "createcraftedbeginning:airtight_pump",
+      "required": false
+    },
+    {
+      "id": "createcraftedbeginning:airtight_regulator_pump",
+      "required": false
+    },
+    {
+      "id": "createcraftedbeginning:shaft_driven_airtight_pump",
+      "required": false
+    },
+    {
+      "id": "createcraftedbeginning:airtight_pipe",
+      "required": false
+    },
+    {
+      "id": "createcraftedbeginning:smart_airtight_pipe",
+      "required": false
+    },
+    {
+      "id": "createcraftedbeginning:airtight_valve",
+      "required": false
+    },
+    {
+      "id": "createcraftedbeginning:airtight_check_valve",
+      "required": false
+    },
+    {
+      "id": "createcraftedbeginning:airtight_flowmeter",
+      "required": false
+    },
+    {
+      "id": "createcraftedbeginning:airtight_manometer",
+      "required": false
+    },
+    {
+      "id": "createcraftedbeginning:airtight_hatch",
+      "required": false
+    },
+    {
+      "id": "createcraftedbeginning:airtight_tank",
+      "required": false
+    },
+    {
+      "id": "createcraftedbeginning:horizontal_airtight_tank",
+      "required": false
+    },
+    {
+      "id": "createcraftedbeginning:creative_airtight_tank",
+      "required": false
+    },
+    {
+      "id": "createcraftedbeginning:airtight_engine",
+      "required": false
+    }
   ]
 }

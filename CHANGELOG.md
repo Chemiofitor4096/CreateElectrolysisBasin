@@ -3,6 +3,20 @@
 所有值得记录的改动都会写在这里。格式参考 [Keep a Changelog](https://keepachangelog.com/)，版本号遵循语义化版本。
 All notable changes are documented here. Format follows Keep a Changelog; versions use semantic versioning.
 
+## [0.1.2] — 2026-12-05
+
+### 中文
+
+#### 修复
+
+- `electrolysisbasin:gas_seals` 标签在缺少某个方块时（例如机巧新生 0.1.0 没有 `shaft_driven_airtight_pump`）会整体加载失败，导致气密设备无法封口。标签里的条目现在都标为 `required: false`，缺失的方块会被跳过，其余照常生效。
+
+### English
+
+#### Fixed
+
+- The `electrolysisbasin:gas_seals` tag failed to load entirely when any referenced block was missing (for example Create Crafted Beginning 0.1.0 has no `shaft_driven_airtight_pump`), so airtight devices could not seal the basin. Every entry is now marked `required: false`: missing blocks are skipped and the rest still apply.
+
 ## [0.1.1] — 2026-12-05
 
 Ponder 教程、数据生成，以及护目镜状态提示的修正。
