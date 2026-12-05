@@ -113,10 +113,10 @@ First playable release: the electrolysis basin, a real electrical model, Faraday
 
 ### 中文
 
-- **KubeJS 兼容**：新增 `event.recipes.electrolysisbasin.electrolysis(...)`，支持物品 / 流体原料、气体产物与气体原料，以及 `voltage`、`resistance`、`charge` 三个电学字段；脚本里用 `EBGas.of(id, amount)` 表示一份气体。
+- **KubeJS 兼容**：新增 `event.recipes.electrolysisbasin.electrolysis(...)`，支持物品 / 流体原料、气体产物与气体原料，以及 `voltage`、`resistance`、`charge` 三个电学字段；气体直接用它自己的 `CCBGas.of(id, amount)`（本模组也注册了等价的 `EBGas` 别名）。
 - 待办：盐水电解、金属沉积、熔盐电解配方；盆内物品与输出动画渲染；更丰富的粒子与音效。
 
 ### English
 
-- **KubeJS compatibility**: `event.recipes.electrolysisbasin.electrolysis(...)` now exists, supporting item/fluid ingredients, gas results and gas ingredients plus the `voltage`, `resistance` and `charge` fields; scripts use `EBGas.of(id, amount)` for a gas stack.
+- **KubeJS compatibility**: `event.recipes.electrolysisbasin.electrolysis(...)` now exists, supporting item/fluid ingredients, gas results and gas ingredients plus the `voltage`, `resistance` and `charge` fields; gases use Create Crafted Beginning's own `CCBGas.of(id, amount)` binding (an equivalent `EBGas` alias is also registered).
 - Todo: brine, metal deposition and molten salt recipes; item and output rendering inside the basin; more particles and sounds.
