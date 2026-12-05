@@ -65,10 +65,32 @@ src/generated/resources/         -- runData 输出（尚未接入数据生成）
 4. 盆口敞着时气体直接逸散；要收集气体就在上方盖一个满碰撞箱方块，或放标签里的气密设备（气密泵、气密管道）。封口后气体进罐（3×1000 L @ 1 atm），罐满且封口会堵塞；
 5. 实际电压 / 电流 / 温度用交错电网的电压表、电流表、温度计测；护目镜只看配方参数、状态和内容物。
 
+## KubeJS 支持
+
+装了 KubeJS 时，可以用脚本添加电解配方（jar 里的 `kubejs.plugins.txt` 负责发现插件，缺 KubeJS 时不影响游戏）：
+
+```js
+ServerEvents.recipes(event => {
+    event.recipes.electrolysisbasin.electrolysis(
+        [Fluid.of('minecraft:water', 250)],                     // 输入：物品 / 流体混放
+        [EBGas.of('electrolysisbasin:hydrogen', 500),           // 产出气体
+         EBGas.of('electrolysisbasin:oxygen', 250)],
+        6.0,    // 分解电压 E0（V）
+        3.0,    // 槽电阻 R（Ω）
+        48.25   // 每批所需电荷（C）
+    ).id('electrolysisbasin:water_electrolysis')
+})
+```
+
+- 物品产物：`.results([Item.of('minecraft:copper_ingot', 2)])`
+- 气体原料：`.gasInputs([EBGas.of('minecraft:...', 100)])`
+- 完整示例见 [docs/kubejs-example.js](docs/kubejs-example.js)
+
 ## 文档
 
 - [电解工作盆设计稿](docs/electrolysis-basin-design.md) —— 方块形态、电学模型（分解电压 + 槽电阻的非线性元件）、配方格式、数值与实现计划。
 - [商店页文案](docs/store-listing.md) —— CurseForge / Modrinth 用的 Summary 与 Description（中英）。
+- [KubeJS 配方示例](docs/kubejs-example.js)
 - [更新日志](CHANGELOG.md)
 
 ## 已知提示

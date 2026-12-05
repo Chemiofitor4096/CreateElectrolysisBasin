@@ -111,7 +111,12 @@ First playable release: the electrolysis basin, a real electrical model, Faraday
 
 ## [Unreleased]
 
-- 更多配方：盐水电解、金属沉积、熔盐电解。
-- 盆内物品与输出动画渲染。
-- 更丰富的粒子与音效。
-- 数据生成（方块状态、模型、配方、标签）。
+### 中文
+
+- **KubeJS 兼容**：新增 `event.recipes.electrolysisbasin.electrolysis(...)`，支持物品 / 流体原料、气体产物与气体原料，以及 `voltage`、`resistance`、`charge` 三个电学字段；脚本里用 `EBGas.of(id, amount)` 表示一份气体。
+- 待办：盐水电解、金属沉积、熔盐电解配方；盆内物品与输出动画渲染；更丰富的粒子与音效。
+
+### English
+
+- **KubeJS compatibility**: `event.recipes.electrolysisbasin.electrolysis(...)` now exists, supporting item/fluid ingredients, gas results and gas ingredients plus the `voltage`, `resistance` and `charge` fields; scripts use `EBGas.of(id, amount)` for a gas stack.
+- Todo: brine, metal deposition and molten salt recipes; item and output rendering inside the basin; more particles and sounds.

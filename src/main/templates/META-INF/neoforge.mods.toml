@@ -56,3 +56,11 @@ type = "optional"
 versionRange = "[19.0.0,)"
 ordering = "AFTER"
 side = "CLIENT"
+
+# KubeJS（可选）：提供脚本自定义配方的支持，缺了也不影响游戏
+[[dependencies.${mod_id}]]
+modId = "kubejs"
+type = "optional"
+versionRange = "[2101.7.0,)"
+ordering = "AFTER"
+side = "BOTH"

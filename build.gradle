@@ -63,6 +63,14 @@ repositories {
     mavenLocal()
     maven { url = 'https://maven.createmod.net' }        // Create / Ponder / Flywheel
     maven { url = 'https://mvn.devos.one/snapshots' }    // Registrate
+    maven { url = 'https://jitpack.io' }                // KubeJS 的 animated-gif 依赖
+    maven {
+        url = 'https://maven.latvian.dev/releases'       // KubeJS / Rhino
+        content {
+            includeGroup 'dev.latvian.mods'
+            includeGroup 'dev.latvian.apps'
+        }
+    }
     maven {
         name = 'Jared'
         url = 'https://maven.blamejared.com/'            // JEI
@@ -103,6 +111,10 @@ dependencies {
 
     // Create Crafted Beginning（机巧新生）：气体系统，硬依赖
     implementation("net.ty.createcraftedbeginning:createcraftedbeginning:${crafted_beginning_version}")
+
+    // KubeJS（可选）：只在编译期和开发运行时需要，正式包里不打包
+    compileOnly("dev.latvian.mods:kubejs-neoforge:${kubejs_version}")
+    runtimeOnly("dev.latvian.mods:kubejs-neoforge:${kubejs_version}")
 }
 
 // neoforge.mods.toml 里的版本号从 gradle.properties 注入，避免两处各写一份
@@ -117,6 +129,7 @@ var generateModMetadata = tasks.register('generateModMetadata', ProcessResources
             mod_license            : mod_license,
             mod_version            : mod_version,
             crafted_beginning_version: crafted_beginning_version,
+            kubejs_version        : kubejs_version,
     ]
     inputs.properties replaceProperties
     expand replaceProperties

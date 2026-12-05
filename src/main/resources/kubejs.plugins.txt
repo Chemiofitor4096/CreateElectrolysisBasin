@@ -1,0 +1,1 @@
+com.chemiofitor.create.electrolysisbasin.compat.kubejs.EBKubeJSPlugin electrolysisbasin
