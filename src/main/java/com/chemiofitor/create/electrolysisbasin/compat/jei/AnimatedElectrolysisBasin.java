@@ -30,7 +30,8 @@ public class AnimatedElectrolysisBasin extends AnimatedKinetics {
 		ms.translate(xOffset, yOffset, 200);
 		ms.mulPose(Axis.XP.rotationDegrees(-15.5f));
 		ms.mulPose(Axis.YP.rotationDegrees(22.5f));
-		blockElement(EBBlocks.ELECTROLYSIS_BASIN.getDefaultState())
+		blockElement((refractory ? EBBlocks.REFRACTORY_ELECTROLYSIS_BASIN : EBBlocks.ELECTROLYSIS_BASIN)
+			.getDefaultState())
 			.scale(24)
 			.atLocal(0, 1, 0)
 			.render(graphics);
