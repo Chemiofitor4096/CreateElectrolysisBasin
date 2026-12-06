@@ -3,6 +3,26 @@
 所有值得记录的改动都会写在这里。格式参考 [Keep a Changelog](https://keepachangelog.com/)，版本号遵循语义化版本。
 All notable changes are documented here. Format follows Keep a Changelog; versions use semantic versioning.
 
+## [Unreleased]
+
+### 中文
+
+- **两种机器**：标准电解工作盆（自带两个接线柱，250 °C 过热）与耐热电解工作盆（无接线柱，800 °C 过热，储罐加倍），共用同一套方块实体逻辑。
+- **连续产出**：产量不再攒满一批才出，而是每 tick 按 `|I| × dt` 推进批次进度、按比例补足整数产物与消耗；可用配置回退到整批产出。
+- **温度参与**：配方新增 `min_temperature`，低于它只通流加热、不产出；大电流的 `I²R` 自热是主要升温手段，盆下方的烈焰人燃烧室可按配置注入额外功率；护目镜会提示「温度不足」。
+- **配置**：新增 `config/electrolysisbasin-server.toml`，按机器分节配置过热点、热质量、散热系数、产量倍率和外热功率。
+- **KubeJS**：配方支持 `.minTemperature(...)`。
+- JEI 在配方底部显示温度需求。
+
+### English
+
+- **Two machines**: the standard Electrolysis Basin (built-in terminals, 250 °C overheat) and the Refractory Electrolysis Basin (no terminals, 800 °C overheat, larger tanks), sharing one block entity implementation.
+- **Continuous production**: instead of producing whole batches, progress advances every tick by `|I| × dt` and integer outputs/inputs are topped up proportionally; a config option restores batch mode.
+- **Temperature**: recipes gained `min_temperature`; below it the basin only conducts and heats without producing. `I²R` self-heating is the main heat source, and a blaze burner underneath can inject extra power; goggles report "Too cold".
+- **Config**: new `config/electrolysisbasin-server.toml` with per-machine overheat temperature, thermal mass, dissipation factor, output scale and external heat values.
+- **KubeJS**: recipes accept `.minTemperature(...)`.
+- JEI shows the temperature requirement under the recipe.
+
 ## [0.1.2] — 2026-12-05
 
 ### 中文
@@ -108,15 +128,3 @@ First playable release: the electrolysis basin, a real electrical model, Faraday
 - Gas tanks are intentionally small (1000 GU each); a sealed basin without piping jams after a few batches by design.
 - The 1 atm pressure ceiling limits how much gas can be pushed into pipes by pressure alone; a pump or consumer may be required.
 - Blockstates, models and recipes are hand-written JSON; data generation is not wired up yet.
-
-## [Unreleased]
-
-### 中文
-
-- **KubeJS 兼容**：新增 `event.recipes.electrolysisbasin.electrolysis(...)`，支持物品 / 流体原料、气体产物与气体原料，以及 `voltage`、`resistance`、`charge` 三个电学字段；气体直接用它自己的 `CCBGas.of(id, amount)`（本模组也注册了等价的 `EBGas` 别名）。
-- 待办：盐水电解、金属沉积、熔盐电解配方；盆内物品与输出动画渲染；更丰富的粒子与音效。
-
-### English
-
-- **KubeJS compatibility**: `event.recipes.electrolysisbasin.electrolysis(...)` now exists, supporting item/fluid ingredients, gas results and gas ingredients plus the `voltage`, `resistance` and `charge` fields; gases use Create Crafted Beginning's own `CCBGas.of(id, amount)` binding (an equivalent `EBGas` alias is also registered).
-- Todo: brine, metal deposition and molten salt recipes; item and output rendering inside the basin; more particles and sounds.

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "electrolysisbasin:block/refractory_electrolysis_basin",
+      "y": 180
+    },
+    "facing=south": {
+      "model": "electrolysisbasin:block/refractory_electrolysis_basin"
+    },
+    "facing=west": {
+      "model": "electrolysisbasin:block/refractory_electrolysis_basin",
+      "y": 90
+    },
+    "facing=east": {
+      "model": "electrolysisbasin:block/refractory_electrolysis_basin",
+      "y": 270
+    }
+  }
+}

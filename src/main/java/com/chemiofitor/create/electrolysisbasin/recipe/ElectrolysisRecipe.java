@@ -42,6 +42,11 @@ public class ElectrolysisRecipe extends GasProcessingRecipe<RecipeInput, Electro
 		return params.charge();
 	}
 
+	/** 最低工作温度（°C），低于它只通流加热、不产出。 */
+	public double minTemperature() {
+		return params.minTemperature();
+	}
+
 	@Override
 	protected int getMaxInputCount() {
 		return 4;
@@ -97,6 +102,8 @@ public class ElectrolysisRecipe extends GasProcessingRecipe<RecipeInput, Electro
 			errors.add("Electrolysis charge requirement must be greater than zero.");
 		if (params.voltage() < 0)
 			errors.add("Electrolysis decomposition voltage must not be negative.");
+		if (!Double.isFinite(params.minTemperature()))
+			errors.add("Electrolysis minimum temperature must be a finite number.");
 		return errors;
 	}
 
@@ -130,6 +137,11 @@ public class ElectrolysisRecipe extends GasProcessingRecipe<RecipeInput, Electro
 
 		public Builder<R> charge(double value) {
 			params.charge(value);
+			return this;
+		}
+
+		public Builder<R> minTemperature(double value) {
+			params.minTemperature(value);
 			return this;
 		}
 

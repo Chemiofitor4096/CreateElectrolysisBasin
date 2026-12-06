@@ -20,11 +20,14 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 import org.patryk3211.powergrid.electricity.base.HorizontalElectricBlock;
+import org.patryk3211.powergrid.electricity.base.IDecoratedTerminal;
+import org.patryk3211.powergrid.electricity.base.TerminalBoundingBox;
 import org.patryk3211.powergrid.electricity.deviceconnector.IAcceptConnector;
 
 /**
@@ -37,8 +40,32 @@ import org.patryk3211.powergrid.electricity.deviceconnector.IAcceptConnector;
 public class ElectrolysisBasinBlock extends HorizontalElectricBlock
 		implements IBE<ElectrolysisBasinBlockEntity>, IAcceptConnector {
 
-	public ElectrolysisBasinBlock(Properties properties) {
+	/**
+	 * 模型里两个 Pin 的位置（Blockbench 坐标，y 向上）：
+	 * 南面 [6,8,15]→[10,10,17]，北面 [6,8,-1]→[10,10,1]。
+	 * 这里按"北面"定义，其余朝向由 {@link HorizontalElectricBlock#horizontalNorthTerminals} 旋转。
+	 */
+	private static final TerminalBoundingBox[] TERMINALS_NORTH = {
+			new TerminalBoundingBox(IDecoratedTerminal.POSITIVE, 6, 8, -1, 10, 10, 1)
+					.withColor(IDecoratedTerminal.RED),
+			new TerminalBoundingBox(IDecoratedTerminal.NEGATIVE, 6, 8, 15, 10, 10, 17)
+					.withColor(IDecoratedTerminal.BLUE)
+	};
+
+	private final BasinTier tier;
+
+	public ElectrolysisBasinBlock(Properties properties, BasinTier tier) {
 		super(properties);
+		this.tier = tier;
+		if (tier.hasTerminals()) {
+			// 自带两个可接线的 Pin，同时把 Pin 并进方块形状（否则点不到凸出的部分）
+			setTerminalCollection(HorizontalElectricBlock.horizontalNorthTerminals(this, TERMINALS_NORTH,
+				AllShapes.BASIN_BLOCK_SHAPE));
+		}
+	}
+
+	public BasinTier tier() {
+		return tier;
 	}
 
 	@Override
@@ -55,12 +82,20 @@ public class ElectrolysisBasinBlock extends HorizontalElectricBlock
 
 	@Override
 	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+		// 有接线柱时交给 ElectricBlock（它会返回盆体 + Pin 的合并形状）
+		if (tier.hasTerminals())
+			return super.getShape(state, level, pos, context);
 		return AllShapes.BASIN_BLOCK_SHAPE;
 	}
 
 	@Override
 	public VoxelShape getInteractionShape(BlockState state, BlockGetter level, BlockPos pos) {
-		return AllShapes.BASIN_RAYTRACE_SHAPE;
+		VoxelShape shape = AllShapes.BASIN_RAYTRACE_SHAPE;
+		for (int i = 0; i < terminalCount(); i++) {
+			if (terminal(state, i) instanceof TerminalBoundingBox box)
+				shape = Shapes.or(shape, box.getShape());
+		}
+		return shape;
 	}
 
 	@Override

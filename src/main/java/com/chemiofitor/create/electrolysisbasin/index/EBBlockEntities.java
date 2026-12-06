@@ -9,7 +9,7 @@ import static com.chemiofitor.create.electrolysisbasin.CreateElectrolysisBasin.R
 public class EBBlockEntities {
 	public static final BlockEntityEntry<ElectrolysisBasinBlockEntity> ELECTROLYSIS_BASIN = REGISTRATE
 		.blockEntity("electrolysis_basin", ElectrolysisBasinBlockEntity::new)
-		.validBlocks(EBBlocks.ELECTROLYSIS_BASIN)
+		.validBlocks(EBBlocks.ELECTROLYSIS_BASIN, EBBlocks.REFRACTORY_ELECTROLYSIS_BASIN)
 		.renderer(() -> ElectrolysisBasinRenderer::new)
 		.register();
 

@@ -77,9 +77,13 @@ public final class EBRecipeSchemas {
 		.optional(48.25)
 		.functionNames("charge");
 
+	private static final RecipeKey<Double> MIN_TEMPERATURE = NumberComponent.DOUBLE.otherKey("min_temperature")
+		.optional(0.0)
+		.functionNames("minTemperature");
+
 	public static void register(RecipeSchemaRegistry registry) {
 		registry.register(ElectrolysisRecipeType.ID, new RecipeSchema(
-			INPUTS, GAS_RESULTS, VOLTAGE, RESISTANCE, CHARGE, RESULTS, GAS_INPUTS)
+			INPUTS, GAS_RESULTS, VOLTAGE, RESISTANCE, CHARGE, MIN_TEMPERATURE, RESULTS, GAS_INPUTS)
 			.constructor(INPUTS, GAS_RESULTS, VOLTAGE, RESISTANCE, CHARGE));
 	}
 }

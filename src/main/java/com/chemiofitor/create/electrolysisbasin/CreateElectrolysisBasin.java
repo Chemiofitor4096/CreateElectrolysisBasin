@@ -38,6 +38,8 @@ public final class CreateElectrolysisBasin {
 		EBBlockEntities.register();
 		ElectrolysisRecipeType.register(modEventBus);
 
+		modContainer.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER, EBConfig.SPEC);
+
 		modEventBus.addListener(CreateElectrolysisBasin::registerCapabilities);
 
 		LOGGER.info("Create Electrolysis Basin loaded.");

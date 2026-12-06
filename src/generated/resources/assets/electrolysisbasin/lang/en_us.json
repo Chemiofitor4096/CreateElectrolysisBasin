@@ -1,9 +1,11 @@
 {
   "block.electrolysisbasin.electrolysis_basin": "Electrolysis Basin",
+  "block.electrolysisbasin.refractory_electrolysis_basin": "Refractory Electrolysis Basin",
   "electrolysisbasin.gui.blocked": "Output is full",
   "electrolysisbasin.gui.cell": "Electrolysis cell:",
   "electrolysisbasin.gui.cell.resistance": "Resistance %s Ω",
   "electrolysisbasin.gui.cell.voltage": "Voltage %s V",
+  "electrolysisbasin.gui.cold": "Too cold: needs %s °C",
   "electrolysisbasin.gui.contents": "Contents:",
   "electrolysisbasin.gui.header": "Electrolysis Basin",
   "electrolysisbasin.gui.no_recipe": "No matching electrolyte",

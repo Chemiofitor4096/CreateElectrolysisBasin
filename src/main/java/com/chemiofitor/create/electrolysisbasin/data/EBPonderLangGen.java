@@ -26,6 +26,7 @@ public class EBPonderLangGen extends LanguageProvider {
 	protected void addTranslations() {
 		add("itemGroup.electrolysisbasin.main", "Create Electrolysis Basin");
 		add("block.electrolysisbasin.electrolysis_basin", "Electrolysis Basin");
+		add("block.electrolysisbasin.refractory_electrolysis_basin", "Refractory Electrolysis Basin");
 		add("electrolysisbasin.recipe.electrolysis", "Electrolysis");
 
 		add("electrolysisbasin.gui.header", "Electrolysis Basin");
@@ -36,6 +37,7 @@ public class EBPonderLangGen extends LanguageProvider {
 		add("electrolysisbasin.gui.cell", "Electrolysis cell:");
 		add("electrolysisbasin.gui.cell.voltage", "Voltage %s V");
 		add("electrolysisbasin.gui.cell.resistance", "Resistance %s \u03a9");
+		add("electrolysisbasin.gui.cold", "Too cold: needs %s °C");
 
 		add("electrolysisbasin.jei.cell", "Cell voltage %s V | resistance %s \u03a9");
 

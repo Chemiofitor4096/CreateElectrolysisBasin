@@ -23,11 +23,13 @@ public class ElectrolysisRecipeParams extends GasProcessingRecipeParams {
 			gasRecipeCodec(ElectrolysisRecipeParams::new).forGetter(Function.identity()),
 			Codec.DOUBLE.optionalFieldOf("voltage", 6.0).forGetter(ElectrolysisRecipeParams::voltage),
 			Codec.DOUBLE.optionalFieldOf("resistance", 3.0).forGetter(ElectrolysisRecipeParams::resistance),
-			Codec.DOUBLE.optionalFieldOf("charge", 48.25).forGetter(ElectrolysisRecipeParams::charge)
-	).apply(instance, (params, voltage, resistance, charge) -> {
+			Codec.DOUBLE.optionalFieldOf("charge", 48.25).forGetter(ElectrolysisRecipeParams::charge),
+			Codec.DOUBLE.optionalFieldOf("min_temperature", 0.0).forGetter(ElectrolysisRecipeParams::minTemperature)
+	).apply(instance, (params, voltage, resistance, charge, minTemperature) -> {
 		params.voltage = voltage;
 		params.resistance = resistance;
 		params.charge = charge;
+		params.minTemperature = minTemperature;
 		return params;
 	}));
 
@@ -40,6 +42,8 @@ public class ElectrolysisRecipeParams extends GasProcessingRecipeParams {
 	protected double resistance = 3.0;
 	/** 每批次所需电荷，单位 C。 */
 	protected double charge = 48.25;
+	/** 最低工作温度，单位 °C；低于它只加热不产出。 */
+	protected double minTemperature = 0.0;
 
 	public double voltage() {
 		return voltage;
@@ -51,6 +55,10 @@ public class ElectrolysisRecipeParams extends GasProcessingRecipeParams {
 
 	public double charge() {
 		return charge;
+	}
+
+	public double minTemperature() {
+		return minTemperature;
 	}
 
 	public ElectrolysisRecipeParams voltage(double voltage) {
@@ -68,12 +76,18 @@ public class ElectrolysisRecipeParams extends GasProcessingRecipeParams {
 		return this;
 	}
 
+	public ElectrolysisRecipeParams minTemperature(double minTemperature) {
+		this.minTemperature = minTemperature;
+		return this;
+	}
+
 	@Override
 	protected void encode(RegistryFriendlyByteBuf buffer) {
 		super.encode(buffer);
 		ByteBufCodecs.DOUBLE.encode(buffer, voltage);
 		ByteBufCodecs.DOUBLE.encode(buffer, resistance);
 		ByteBufCodecs.DOUBLE.encode(buffer, charge);
+		ByteBufCodecs.DOUBLE.encode(buffer, minTemperature);
 	}
 
 	@Override
@@ -82,5 +96,6 @@ public class ElectrolysisRecipeParams extends GasProcessingRecipeParams {
 		voltage = ByteBufCodecs.DOUBLE.decode(buffer);
 		resistance = ByteBufCodecs.DOUBLE.decode(buffer);
 		charge = ByteBufCodecs.DOUBLE.decode(buffer);
+		minTemperature = ByteBufCodecs.DOUBLE.decode(buffer);
 	}
 }

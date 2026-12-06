@@ -1,5 +1,7 @@
 package com.chemiofitor.create.electrolysisbasin.content.basin;
 
+import com.chemiofitor.create.electrolysisbasin.EBConfig;
+
 import java.util.List;
 
 import com.chemiofitor.create.electrolysisbasin.index.EBLang;
@@ -69,9 +71,6 @@ import org.patryk3211.powergrid.electricity.base.ThermalBehaviour;
 public class ElectrolysisBasinBlockEntity extends ElectricBlockEntity implements IHaveGoggleInformation {
 	public static final int INPUT_SLOTS = 9;
 	public static final int OUTPUT_SLOTS = 9;
-	public static final int TANK_CAPACITY = 1000;
-	/** 每格气罐的体积（L，1 atm 下 1 L = 1 GU）。和机巧新生的机器同一量级：注入室 10 kL、反应釜 90 kL。 */
-	public static final long GAS_TANK_VOLUME = 1000;
 
 	/** 一次电路求解 tick = 0.05 秒。 */
 	private static final double TICK_SECONDS = 0.05;
@@ -89,10 +88,15 @@ public class ElectrolysisBasinBlockEntity extends ElectricBlockEntity implements
 
 	private ElectrolysisWire cell;
 	private ElectrolysisRecipe currentRecipe;
-	private double accumulatedCharge;
+	/** 当前批次的进度（0..1，1 = 一批）。连续产出时每 tick 按电流推进。 */
+	private double progress;
+	/** 当前批次抽到的物品产物（概率产物每批重抽一次）。 */
+	private List<ItemStack> batchItemResults = List.of();
 	private int recipeCooldown;
 	private int syncCooldown;
 	private int leakCooldown;
+	/** 连续产出时每 tick 只有 1 GU 左右，攒一攒再排放，避免每 tick 播一次气声音效。 */
+	private final java.util.Map<Holder<net.ty.createcraftedbeginning.api.gas.Gas>, Long> pendingVent = new java.util.HashMap<>();
 	private boolean outputBlocked;
 
 	private float displayVoltage;
@@ -106,6 +110,8 @@ public class ElectrolysisBasinBlockEntity extends ElectricBlockEntity implements
 	private float displayRecipeVoltage;
 	private float displayRecipeResistance;
 	private double displayRecipeCharge;
+	private float displayRecipeMinTemperature;
+	private boolean displayCold;
 
 	public ElectrolysisBasinBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
 		super(type, pos, state);
@@ -118,18 +124,21 @@ public class ElectrolysisBasinBlockEntity extends ElectricBlockEntity implements
 	public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
 		super.addBehaviours(behaviours); // 电学 + 热学；buildCircuit 在 super 里被调用
 
-		inputTank = new SmartFluidTankBehaviour(SmartFluidTankBehaviour.INPUT, this, 2, TANK_CAPACITY, true)
+		int fluidCapacity = tier().fluidTankCapacity();
+		long gasVolume = tier().gasTankVolume();
+
+		inputTank = new SmartFluidTankBehaviour(SmartFluidTankBehaviour.INPUT, this, 2, fluidCapacity, true)
 			.whenFluidUpdates(this::notifyContentsChanged);
-		outputTank = new SmartFluidTankBehaviour(SmartFluidTankBehaviour.OUTPUT, this, 2, TANK_CAPACITY, true)
+		outputTank = new SmartFluidTankBehaviour(SmartFluidTankBehaviour.OUTPUT, this, 2, fluidCapacity, true)
 			.whenFluidUpdates(this::notifyContentsChanged)
 			.forbidInsertion();
 		behaviours.add(inputTank);
 		behaviours.add(outputTank);
 
-		inputGasTank = new SmartGasTankBehaviour(SmartGasTankBehaviour.INPUT, this, 3, GAS_TANK_VOLUME,
+		inputGasTank = new SmartGasTankBehaviour(SmartGasTankBehaviour.INPUT, this, 3, gasVolume,
 				GasPressure.REFERENCE_PRESSURE_PA, true)
 			.whenTankUpdates(this::notifyContentsChanged);
-		outputGasTank = new SmartGasTankBehaviour(SmartGasTankBehaviour.OUTPUT, this, 3, GAS_TANK_VOLUME,
+		outputGasTank = new SmartGasTankBehaviour(SmartGasTankBehaviour.OUTPUT, this, 3, gasVolume,
 				GasPressure.REFERENCE_PRESSURE_PA, true)
 			.whenTankUpdates(this::notifyContentsChanged)
 			.forbidInsertion();
@@ -149,8 +158,21 @@ public class ElectrolysisBasinBlockEntity extends ElectricBlockEntity implements
 
 	@Override
 	public ThermalBehaviour specifyThermalBehaviour() {
-		// 额定约 80 W，180 °C 爆炸
-		return ThermalBehaviour.always(this, 3.0f, 0.6f, 180f);
+		BasinTier tier = tier();
+		// 服务端配置在客户端没加载，客户端改用档位自带的默认值
+		if (!EBConfig.SPEC.isLoaded())
+			return ThermalBehaviour.always(this, tier.defaultThermalMass(), tier.defaultDissipation(),
+				tier.defaultOverheat());
+		EBConfig.MachineSettings settings = tier.settings();
+		return ThermalBehaviour.always(this,
+			settings.thermalMass().get().floatValue(),
+			settings.dissipationFactor().get().floatValue(),
+			settings.overheatTemperature().get().floatValue());
+	}
+
+	/** 当前方块属于哪一档机器（决定热学、罐容和是否有接线柱）。 */
+	public BasinTier tier() {
+		return getBlockState().getBlock() instanceof ElectrolysisBasinBlock basin ? basin.tier() : BasinTier.STANDARD;
 	}
 
 	@Override
@@ -178,46 +200,51 @@ public class ElectrolysisBasinBlockEntity extends ElectricBlockEntity implements
 		if (canVent())
 			leakOutputGas();
 
+		// 盆下方的烈焰人燃烧室：直接往热学系统注入功率
+		applyExternalHeat();
+
 		if (--recipeCooldown <= 0) {
 			recipeCooldown = 10;
 			refreshRecipe();
 		}
 
-		boolean active = currentRecipe != null && !outputBlocked && cell != null;
+		// 有配方就通电：即使温度不够或输出堵塞，电流也该继续加热
 		if (cell != null) {
 			cell.setCell(currentRecipe == null ? 0f : (float) currentRecipe.voltage(),
-					currentRecipe == null ? 1f : (float) currentRecipe.resistance(), active);
+					currentRecipe == null ? 1f : (float) currentRecipe.resistance(), currentRecipe != null);
 		}
 		if (thermalBehaviour != null)
 			displayTemperature = thermalBehaviour.getTemperature();
 
-		if (!active) {
-			accumulatedCharge = Math.max(0, accumulatedCharge - 0.02);
-			if (++syncCooldown >= 20) {
-				syncCooldown = 0;
-				sendData();
-			}
-			return;
-		}
+		displayCold = currentRecipe != null && displayTemperature < currentRecipe.minTemperature();
 
-		double amps = Math.abs(cell.current());
-		accumulatedCharge += amps * TICK_SECONDS;
-
-		if (accumulatedCharge >= currentRecipe.charge()) {
-			if (tryProcess(currentRecipe)) {
-				accumulatedCharge = Math.max(0, accumulatedCharge - currentRecipe.charge());
-				setChanged();
-				sendData();
-			} else {
-				outputBlocked = true;
-				accumulatedCharge = currentRecipe.charge();
-			}
+		if (currentRecipe != null) {
+			if (EBConfig.CONTINUOUS_OUTPUT.get())
+				produceContinuously();
+			else
+				produceBatched();
+		} else {
+			outputBlocked = false;
 		}
 
 		if (++syncCooldown >= 10) {
 			syncCooldown = 0;
+			flushVent();
 			sendData();
 		}
+	}
+
+	/** 盆下方烈焰人燃烧室的加热功率，按配置折算成瓦特注入热学。 */
+	private void applyExternalHeat() {
+		if (thermalBehaviour == null)
+			return;
+		double watts = switch (getHeatLevel()) {
+			case SEETHING -> EBConfig.BLAZE_SEETHING_WATTS.get();
+			case KINDLED -> EBConfig.BLAZE_KINDLED_WATTS.get();
+			default -> 0;
+		};
+		if (watts > 0)
+			thermalBehaviour.applyTickPower(watts);
 	}
 
 	/** 敞口时罐里存不住气：每 10 tick 把输出罐里的存量也排掉，避免出现"只有某一格不漏"的错觉。 */
@@ -253,23 +280,30 @@ public class ElectrolysisBasinBlockEntity extends ElectricBlockEntity implements
 		}
 
 		currentRecipe = best;
-		outputBlocked = best != null && !canAcceptOutputs(best);
-		if (best != previous)
-			accumulatedCharge = 0;
+		outputBlocked = false;
+		if (best != previous) {
+			progress = 0;
+			batchItemResults = best == null ? List.of() : best.rollResults(level.random);
+		}
 
 		displayHasRecipe = best != null;
-		// 只有真的在通流、且在产出气体时才提示逸散
-		displayVenting = best != null && !best.getGasResults().isEmpty() && canVent()
-			&& !outputBlocked && Math.abs(displayCurrent) > 0.01f;
 		if (best != null) {
 			displayRecipeVoltage = (float) best.voltage();
 			displayRecipeResistance = (float) best.resistance();
 			displayRecipeCharge = best.charge();
+			displayRecipeMinTemperature = (float) best.minTemperature();
+			displayCold = displayTemperature < best.minTemperature();
 		} else {
 			displayRecipeVoltage = 0;
 			displayRecipeResistance = 0;
 			displayRecipeCharge = 0;
+			displayRecipeMinTemperature = 0;
+			displayCold = false;
 		}
+
+		// 只有真的在通流、在产出气体、温度够且没堵塞时才提示逸散
+		displayVenting = best != null && !best.getGasResults().isEmpty() && canVent()
+			&& !outputBlocked && !displayCold && Math.abs(displayCurrent) > 0.01f;
 	}
 
 	private boolean matchesInputs(ElectrolysisRecipe recipe) {
@@ -296,9 +330,41 @@ public class ElectrolysisBasinBlockEntity extends ElectricBlockEntity implements
 			if (countFluid(ingredient) < ingredient.amount())
 				return false;
 
+		// 盆里不能有配方用不上的流体：否则像熔岩 + 水这种情况会把熔岩“无视”掉直接电解水
+		IFluidHandler fluidHandler = inputTank.getCapability();
+		for (int i = 0; i < fluidHandler.getTanks(); i++) {
+			FluidStack stack = fluidHandler.getFluidInTank(i);
+			if (stack.isEmpty())
+				continue;
+			boolean accepted = false;
+			for (SizedFluidIngredient ingredient : recipe.getFluidIngredients())
+				if (ingredient.test(stack)) {
+					accepted = true;
+					break;
+				}
+			if (!accepted)
+				return false;
+		}
+
 		for (SizedGasIngredient ingredient : recipe.getGasIngredients())
 			if (countGas(ingredient) < ingredient.amount())
 				return false;
+
+		// 气体同理：输入罐里不能有配方用不上的气体
+		GasHandler gasHandler = inputGasTank.getCapability();
+		for (int i = 0; i < gasHandler.getTanks(); i++) {
+			GasStack stack = gasHandler.getGasInTank(i);
+			if (stack.isEmpty())
+				continue;
+			boolean accepted = false;
+			for (SizedGasIngredient ingredient : recipe.getGasIngredients())
+				if (ingredient.test(stack)) {
+					accepted = true;
+					break;
+				}
+			if (!accepted)
+				return false;
+		}
 
 		return true;
 	}
@@ -385,12 +451,252 @@ public class ElectrolysisBasinBlockEntity extends ElectricBlockEntity implements
 		return !state.isCollisionShapeFullBlock(level, above);
 	}
 
+	/** 把待排放的气体攒起来，每 10 tick 刷一次。 */
+	private void queueVent(Holder<net.ty.createcraftedbeginning.api.gas.Gas> gas, long amount) {
+		if (amount > 0)
+			pendingVent.merge(gas, amount, Long::sum);
+	}
+
+	private void flushVent() {
+		if (pendingVent.isEmpty())
+			return;
+		pendingVent.forEach((gas, amount) -> {
+			if (amount > 0)
+				ventGas(gas, amount);
+		});
+		pendingVent.clear();
+	}
+
 	/** 用机巧新生的气体释放管线排掉多余气体（带它自己的音效/轮廓反馈）。 */
 	private void ventGas(Holder<net.ty.createcraftedbeginning.api.gas.Gas> gas, long amount) {
 		if (amount <= 0 || !(level instanceof ServerLevel serverLevel))
 			return;
 		GasReleaseService.release(serverLevel, GasReleaseRequest.radial(new GasStack(gas, amount),
 			worldPosition.above(), GasReleaseCause.OVERFLOW));
+	}
+
+	/** 连续产出：每 tick 按电流推进批次进度，按比例逐个补足产物。 */
+	private void produceContinuously() {
+		ElectrolysisRecipe recipe = currentRecipe;
+		double amps = Math.abs(displayCurrent);
+		if (amps < 1e-4 || displayCold)
+			return;
+
+		double scale = tier().settings().outputScale().get();
+		double delta = amps * TICK_SECONDS * scale / recipe.charge();
+		double next = progress + delta;
+		double upTo = Math.min(next, 1.0);
+		boolean wraps = next >= 1.0;
+
+		List<ItemStack> itemResults = batchItemResults;
+		int[] itemOut = new int[itemResults.size()];
+		for (int i = 0; i < itemResults.size(); i++) {
+			int units = itemResults.get(i).getCount();
+			itemOut[i] = (int) Math.floor(upTo * units) - (int) Math.floor(progress * units);
+		}
+
+		List<FluidStack> fluidResults = recipe.getFluidResults();
+		int[] fluidOut = new int[fluidResults.size()];
+		for (int i = 0; i < fluidResults.size(); i++) {
+			int amount = fluidResults.get(i).getAmount();
+			fluidOut[i] = (int) Math.floor(upTo * amount) - (int) Math.floor(progress * amount);
+		}
+
+		List<GasStack> gasResults = recipe.getGasResults();
+		long[] gasOut = new long[gasResults.size()];
+		for (int i = 0; i < gasResults.size(); i++) {
+			long amount = gasResults.get(i).getAmount();
+			gasOut[i] = (long) Math.floor(upTo * amount) - (long) Math.floor(progress * amount);
+		}
+
+		// 输入按同一比例消耗
+		List<Ingredient> itemInputs = recipe.getIngredients();
+		int[] itemIn = new int[itemInputs.size()];
+		for (int i = 0; i < itemInputs.size(); i++)
+			itemIn[i] = (int) Math.floor(upTo) - (int) Math.floor(progress);
+
+		List<SizedFluidIngredient> fluidInputs = recipe.getFluidIngredients();
+		int[] fluidIn = new int[fluidInputs.size()];
+		for (int i = 0; i < fluidInputs.size(); i++) {
+			int amount = fluidInputs.get(i).amount();
+			fluidIn[i] = (int) Math.floor(upTo * amount) - (int) Math.floor(progress * amount);
+		}
+
+		List<SizedGasIngredient> gasInputs = recipe.getGasIngredients();
+		long[] gasIn = new long[gasInputs.size()];
+		for (int i = 0; i < gasInputs.size(); i++) {
+			long amount = gasInputs.get(i).amount();
+			gasIn[i] = (long) Math.floor(upTo * amount) - (long) Math.floor(progress * amount);
+		}
+
+		if (!hasInputs(itemInputs, itemIn, fluidInputs, fluidIn, gasInputs, gasIn))
+			return;
+
+		if (!canAcceptPartial(itemResults, itemOut, fluidResults, fluidOut, gasResults, gasOut)) {
+			outputBlocked = true;
+			return;
+		}
+		outputBlocked = false;
+
+		consumeInputs(itemInputs, itemIn, fluidInputs, fluidIn, gasInputs, gasIn);
+		emitOutputs(itemResults, itemOut, fluidResults, fluidOut, gasResults, gasOut);
+
+		progress = wraps ? next - 1.0 : next;
+		if (wraps)
+			rollBatch(recipe);
+		setChanged();
+	}
+
+	/** 关闭连续产出时退回整批产出。 */
+	private void produceBatched() {
+		ElectrolysisRecipe recipe = currentRecipe;
+		double amps = Math.abs(displayCurrent);
+		if (amps < 1e-4 || displayCold)
+			return;
+
+		double scale = tier().settings().outputScale().get();
+		progress += amps * TICK_SECONDS * scale / recipe.charge();
+		if (progress < 1.0)
+			return;
+
+		if (tryProcess(recipe)) {
+			progress -= 1.0;
+			outputBlocked = false;
+			setChanged();
+		} else {
+			progress = 1.0;
+			outputBlocked = true;
+		}
+	}
+
+	private void rollBatch(ElectrolysisRecipe recipe) {
+		batchItemResults = recipe.rollResults(level.random);
+	}
+
+	private boolean hasInputs(List<Ingredient> itemInputs, int[] itemIn, List<SizedFluidIngredient> fluidInputs,
+			int[] fluidIn, List<SizedGasIngredient> gasInputs, long[] gasIn) {
+		int[] available = new int[inputInventory.getSlots()];
+		for (int slot = 0; slot < available.length; slot++)
+			available[slot] = inputInventory.getStackInSlot(slot).getCount();
+
+		for (int i = 0; i < itemInputs.size(); i++) {
+			int need = itemIn[i];
+			for (int slot = 0; slot < available.length && need > 0; slot++) {
+				ItemStack stack = inputInventory.getStackInSlot(slot);
+				if (available[slot] <= 0 || stack.isEmpty() || !itemInputs.get(i).test(stack))
+					continue;
+				int take = Math.min(need, available[slot]);
+				available[slot] -= take;
+				need -= take;
+			}
+			if (need > 0)
+				return false;
+		}
+
+		for (int i = 0; i < fluidInputs.size(); i++)
+			if (fluidIn[i] > 0 && countFluid(fluidInputs.get(i)) < fluidIn[i])
+				return false;
+
+		for (int i = 0; i < gasInputs.size(); i++)
+			if (gasIn[i] > 0 && countGas(gasInputs.get(i)) < gasIn[i])
+				return false;
+
+		return true;
+	}
+
+	private void consumeInputs(List<Ingredient> itemInputs, int[] itemIn, List<SizedFluidIngredient> fluidInputs,
+			int[] fluidIn, List<SizedGasIngredient> gasInputs, long[] gasIn) {
+		for (int i = 0; i < itemInputs.size(); i++)
+			for (int n = 0; n < itemIn[i]; n++)
+				extractItem(itemInputs.get(i));
+
+		for (int i = 0; i < fluidInputs.size(); i++)
+			if (fluidIn[i] > 0)
+				drainFluid(fluidInputs.get(i), fluidIn[i]);
+
+		for (int i = 0; i < gasInputs.size(); i++)
+			if (gasIn[i] > 0)
+				drainGas(gasInputs.get(i), gasIn[i]);
+	}
+
+	private boolean canAcceptPartial(List<ItemStack> itemResults, int[] itemOut, List<FluidStack> fluidResults,
+			int[] fluidOut, List<GasStack> gasResults, long[] gasOut) {
+		outputInventory.allowInsertion();
+		outputTank.allowInsertion();
+		outputGasTank.allowInsertion();
+		try {
+			for (int i = 0; i < itemOut.length; i++) {
+				if (itemOut[i] <= 0)
+					continue;
+				ItemStack stack = itemResults.get(i).copyWithCount(itemOut[i]);
+				if (!ItemHandlerHelper.insertItemStacked(outputInventory, stack, true).isEmpty())
+					return false;
+			}
+
+			IFluidHandler fluids = outputTank.getCapability();
+			for (int i = 0; i < fluidOut.length; i++) {
+				if (fluidOut[i] <= 0)
+					continue;
+				FluidStack stack = fluidResults.get(i).copyWithAmount(fluidOut[i]);
+				if (fluids.fill(stack, IFluidHandler.FluidAction.SIMULATE) != fluidOut[i])
+					return false;
+			}
+
+			if (!canVent()) {
+				GasHandler gases = outputGasTank.getCapability();
+				for (int i = 0; i < gasOut.length; i++) {
+					if (gasOut[i] <= 0)
+						continue;
+					GasStack stack = new GasStack(gasResults.get(i).getGasHolder(), gasOut[i]);
+					if (gases.fill(stack, GasAction.SIMULATE) < gasOut[i])
+						return false;
+				}
+			}
+
+			return true;
+		} finally {
+			outputInventory.forbidInsertion();
+			outputTank.forbidInsertion();
+			outputGasTank.forbidInsertion();
+		}
+	}
+
+	private void emitOutputs(List<ItemStack> itemResults, int[] itemOut, List<FluidStack> fluidResults,
+			int[] fluidOut, List<GasStack> gasResults, long[] gasOut) {
+		outputInventory.allowInsertion();
+		outputTank.allowInsertion();
+		outputGasTank.allowInsertion();
+		try {
+			for (int i = 0; i < itemOut.length; i++)
+				if (itemOut[i] > 0)
+					ItemHandlerHelper.insertItemStacked(outputInventory, itemResults.get(i).copyWithCount(itemOut[i]),
+						false);
+
+			IFluidHandler fluids = outputTank.getCapability();
+			for (int i = 0; i < fluidOut.length; i++)
+				if (fluidOut[i] > 0)
+					fluids.fill(fluidResults.get(i).copyWithAmount(fluidOut[i]), IFluidHandler.FluidAction.EXECUTE);
+
+			GasHandler gases = outputGasTank.getCapability();
+			boolean venting = canVent();
+			for (int i = 0; i < gasOut.length; i++) {
+				if (gasOut[i] <= 0)
+					continue;
+				if (venting) {
+					queueVent(gasResults.get(i).getGasHolder(), gasOut[i]);
+				} else {
+					long filled = gases.fill(new GasStack(gasResults.get(i).getGasHolder(), gasOut[i]),
+						GasAction.EXECUTE);
+					long leftover = gasOut[i] - filled;
+					if (leftover > 0)
+						ventGas(gasResults.get(i).getGasHolder(), leftover);
+				}
+			}
+		} finally {
+			outputInventory.forbidInsertion();
+			outputTank.forbidInsertion();
+			outputGasTank.forbidInsertion();
+		}
 	}
 
 	private boolean tryProcess(ElectrolysisRecipe recipe) {
@@ -534,8 +840,9 @@ public class ElectrolysisBasinBlockEntity extends ElectricBlockEntity implements
 		return currentRecipe;
 	}
 
-	public double getAccumulatedCharge() {
-		return accumulatedCharge;
+	/** 当前批次进度（0..1）。 */
+	public double getProgress() {
+		return progress;
 	}
 
 	public float getDisplayVoltage() {
@@ -557,7 +864,7 @@ public class ElectrolysisBasinBlockEntity extends ElectricBlockEntity implements
 		super.read(compound, registries, clientPacket);
 		inputInventory.deserializeNBT(registries, compound.getCompound("InputItems"));
 		outputInventory.deserializeNBT(registries, compound.getCompound("OutputItems"));
-		accumulatedCharge = compound.getDouble("Charge");
+		progress = compound.getDouble("Progress");
 		displayVoltage = compound.getFloat("Voltage");
 		displayCurrent = compound.getFloat("Current");
 		displayPower = compound.getFloat("Power");
@@ -567,6 +874,8 @@ public class ElectrolysisBasinBlockEntity extends ElectricBlockEntity implements
 		displayRecipeVoltage = compound.getFloat("RecipeVoltage");
 		displayRecipeResistance = compound.getFloat("RecipeResistance");
 		displayRecipeCharge = compound.getDouble("RecipeCharge");
+		displayRecipeMinTemperature = compound.getFloat("RecipeMinTemperature");
+		displayCold = compound.getBoolean("Cold");
 	}
 
 	@Override
@@ -574,7 +883,7 @@ public class ElectrolysisBasinBlockEntity extends ElectricBlockEntity implements
 		super.write(compound, registries, clientPacket);
 		compound.put("InputItems", inputInventory.serializeNBT(registries));
 		compound.put("OutputItems", outputInventory.serializeNBT(registries));
-		compound.putDouble("Charge", accumulatedCharge);
+		compound.putDouble("Progress", progress);
 		// 护目镜在客户端读，所以仪表数值也同步过去
 		compound.putFloat("Voltage", displayVoltage);
 		compound.putFloat("Current", displayCurrent);
@@ -585,6 +894,8 @@ public class ElectrolysisBasinBlockEntity extends ElectricBlockEntity implements
 		compound.putFloat("RecipeVoltage", displayRecipeVoltage);
 		compound.putFloat("RecipeResistance", displayRecipeResistance);
 		compound.putDouble("RecipeCharge", displayRecipeCharge);
+		compound.putFloat("RecipeMinTemperature", displayRecipeMinTemperature);
+		compound.putBoolean("Cold", displayCold);
 	}
 
 	@Override
@@ -621,6 +932,10 @@ public class ElectrolysisBasinBlockEntity extends ElectricBlockEntity implements
 		if (displayHasRecipe && outputBlocked)
 			EBLang.translate("gui.blocked")
 				.style(ChatFormatting.RED)
+				.forGoggles(tooltip, 1);
+		if (displayHasRecipe && displayCold)
+			EBLang.translate("gui.cold", fmt(displayRecipeMinTemperature))
+				.style(ChatFormatting.GOLD)
 				.forGoggles(tooltip, 1);
 
 		// 电解槽参数：分组标题 + 两行数值

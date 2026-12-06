@@ -1,5 +1,6 @@
 {
   "values": [
-    "electrolysisbasin:electrolysis_basin"
+    "electrolysisbasin:electrolysis_basin",
+    "electrolysisbasin:refractory_electrolysis_basin"
   ]
 }
