@@ -3,25 +3,69 @@
 所有值得记录的改动都会写在这里。格式参考 [Keep a Changelog](https://keepachangelog.com/)，版本号遵循语义化版本。
 All notable changes are documented here. Format follows Keep a Changelog; versions use semantic versioning.
 
-## [Unreleased]
+## [0.2.0] — 2026-12-06
+
+机器本身的第二个大版本：两台不同工况的机器、连续产出、温度系统、KubeJS 与 JEI 的完善。
 
 ### 中文
 
-- **两种机器**：标准电解工作盆（自带两个接线柱，250 °C 过热）与耐热电解工作盆（无接线柱，800 °C 过热，储罐加倍），共用同一套方块实体逻辑。
-- **连续产出**：产量不再攒满一批才出，而是每 tick 按 `|I| × dt` 推进批次进度、按比例补足整数产物与消耗；可用配置回退到整批产出。
-- **温度参与**：配方新增 `min_temperature`，低于它只通流加热、不产出；大电流的 `I²R` 自热是主要升温手段，盆下方的烈焰人燃烧室可按配置注入额外功率；护目镜会提示「温度不足」。
-- **配置**：新增 `config/electrolysisbasin-server.toml`，按机器分节配置过热点、热质量、散热系数、产量倍率和外热功率。
-- **KubeJS**：配方支持 `.minTemperature(...)`。
-- JEI 在配方底部显示温度需求。
+#### 新增
+
+- **两种机器**：标准电解工作盆（自带两个接线柱，250 °C 过热）与耐热电解工作盆（无接线柱，800 °C 过热，储罐翻倍），共用同一套方块实体逻辑。
+- **连续产出**：产量不再攒满一批才出，而是每 tick 按 `|I| × dt` 推进批次进度、按比例补足整数产物与消耗；一 tick 可以跨过多批；进度写入 NBT；可用配置回退到整批产出。
+- **温度系统**：配方新增 `min_temperature`，低于它只通流加热、不产出；`I²R` 自热是主要升温手段，盆下方的烈焰人燃烧室可按配置注入额外功率；护目镜提示「温度不足」，JEI 在配方底部标注温度需求。
+- **服务端配置** `config/electrolysisbasin-server.toml`：外热功率、连续产出开关，以及按机器分节的过热点、热质量、散热系数和产量倍率。
+- **KubeJS 兼容**：`event.recipes.electrolysisbasin.electrolysis(...)`，支持物品/流体/气体原料与产物、电学字段和 `.minTemperature(...)`；气体直接用机巧新生的 `CCBGas.of(...)`，另提供等价别名 `EBGas`。
+- **JEI**：两台机器都是配方催化剂；`min_temperature > 250` 的配方显示耐热盆模型。
+
+#### 变更
+
+- 示例配方改为 **1 mB 水 → 2 GU 氢气 + 1 GU 氧气**（`charge` 0.193 C），吞吐量与原来的 250 mB 版本一致。
+- 连续模式下原料匹配放宽：输入罐里只要还有 1 单位就继续反应，不再要求凑满一整批。
+- 护目镜状态行拆分为「没有电解液 / 气体逸散中 / 输出已满 / 温度不足」四种。
+- JEI 底部改为「电解电压 X V 槽电阻 Y Ω」，温度需求用红色单独标出。
+
+#### 修复
+
+- 一 tick 的电荷超过一整批时 `progress` 会溢出、导致反应停在半途（改成按批次循环推进）。
+- 旧存档里异常的 `progress` 在读取时归一化。
+- 敞口连续排气改为每 10 tick 汇总一次，避免每 tick 播放排气音效。
+- 输入罐里存在配方用不上的流体时（例如熔岩 + 水），不再忽略多余流体直接电解。
+
+#### 工程
+
+- 新增 `docs/architecture.md`，记录当前分层、数据流与技术债。
+- 配置 Maven 发布到 Kessoku Tea Time 的 releases 仓库。
 
 ### English
 
-- **Two machines**: the standard Electrolysis Basin (built-in terminals, 250 °C overheat) and the Refractory Electrolysis Basin (no terminals, 800 °C overheat, larger tanks), sharing one block entity implementation.
-- **Continuous production**: instead of producing whole batches, progress advances every tick by `|I| × dt` and integer outputs/inputs are topped up proportionally; a config option restores batch mode.
-- **Temperature**: recipes gained `min_temperature`; below it the basin only conducts and heats without producing. `I²R` self-heating is the main heat source, and a blaze burner underneath can inject extra power; goggles report "Too cold".
-- **Config**: new `config/electrolysisbasin-server.toml` with per-machine overheat temperature, thermal mass, dissipation factor, output scale and external heat values.
-- **KubeJS**: recipes accept `.minTemperature(...)`.
-- JEI shows the temperature requirement under the recipe.
+#### Added
+
+- **Two machines**: the standard Electrolysis Basin (built-in terminals, 250 °C overheat) and the Refractory Electrolysis Basin (no terminals, 800 °C overheat, doubled tanks), sharing one block entity implementation.
+- **Continuous production**: progress advances every tick by `|I| × dt`, with integer outputs and inputs topped up proportionally; a single tick may span several batches; progress is persisted; a config option restores batch mode.
+- **Temperature**: recipes gained `min_temperature`; below it the basin only conducts and heats without producing. `I²R` self-heating is the main heat source, and a blaze burner underneath can inject extra power; goggles report "Too cold" and JEI shows the requirement under the recipe.
+- **Server config** `config/electrolysisbasin-server.toml`: external heat, continuous-output toggle, and per-machine overheat temperature, thermal mass, dissipation factor and output scale.
+- **KubeJS compatibility**: `event.recipes.electrolysisbasin.electrolysis(...)` with item/fluid/gas ingredients and results, the electrical fields and `.minTemperature(...)`; gases use Create Crafted Beginning's `CCBGas.of(...)` (an equivalent `EBGas` alias is also provided).
+- **JEI**: both machines are registered as catalysts; recipes with `min_temperature > 250` render the refractory model.
+
+#### Changed
+
+- The example recipe is now **1 mB water → 2 GU hydrogen + 1 GU oxygen** (`charge` 0.193 C), same throughput as the previous 250 mB version.
+- In continuous mode, input matching only requires at least one unit instead of a full batch.
+- Goggle status lines are split into "No matching electrolyte / Gas venting / Output is full / Too cold".
+- The JEI footer reads "Cell voltage X V  resistance Y Ω", with the temperature requirement highlighted in red.
+
+#### Fixed
+
+- Progress could overflow when a single tick carried more charge than one batch, stalling the reaction mid-way (now advanced batch by batch).
+- Abnormal `progress` values in old saves are normalised on load.
+- Continuous venting is batched every 10 ticks to avoid playing the release sound every tick.
+- Extra fluids in the input tank (e.g. lava next to water) no longer get ignored while electrolysing the rest.
+
+#### Engineering
+
+- Added `docs/architecture.md` with the current layering, data flow and known debt.
+- Maven publishing configured for the Kessoku Tea Time releases repository.
 
 ## [0.1.2] — 2026-12-05
 
