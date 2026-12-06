@@ -20,6 +20,10 @@ public class AnimatedElectrolysisBasin extends AnimatedKinetics {
 
 	@Override
 	public void draw(GuiGraphics graphics, int xOffset, int yOffset) {
+		draw(graphics, xOffset, yOffset, false);
+	}
+
+	public void draw(GuiGraphics graphics, int xOffset, int yOffset, boolean refractory) {
 		PoseStack ms = graphics.pose();
 
 		ms.pushPose();

@@ -10,7 +10,7 @@
   "electrolysisbasin.gui.header": "Electrolysis Basin",
   "electrolysisbasin.gui.no_recipe": "No matching electrolyte",
   "electrolysisbasin.gui.venting": "Gas venting",
-  "electrolysisbasin.jei.cell": "Cell voltage %s V | resistance %s Ω",
+  "electrolysisbasin.jei.cell": "Cell voltage %s V  resistance %s Ω",
   "electrolysisbasin.ponder.electrolyze.header": "Electrolyzing Fluids with the Electrolysis Basin",
   "electrolysisbasin.ponder.electrolyze.text_1": "A Electrolysis Basin can hold Items, Fluids and Gases for Processing",
   "electrolysisbasin.ponder.electrolyze.text_2": "It can not output automatically",

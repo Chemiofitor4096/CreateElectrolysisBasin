@@ -39,7 +39,7 @@ public class EBPonderLangGen extends LanguageProvider {
 		add("electrolysisbasin.gui.cell.resistance", "Resistance %s \u03a9");
 		add("electrolysisbasin.gui.cold", "Too cold: needs %s °C");
 
-		add("electrolysisbasin.jei.cell", "Cell voltage %s V | resistance %s \u03a9");
+		add("electrolysisbasin.jei.cell", "Cell voltage %s V  resistance %s \u03a9");
 
 		add("gas.electrolysisbasin.hydrogen", "Hydrogen");
 		add("gas.electrolysisbasin.oxygen", "Oxygen");

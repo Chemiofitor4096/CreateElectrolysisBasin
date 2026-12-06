@@ -31,6 +31,7 @@ public class EBJEI implements IModPlugin {
 		electrolysis = new CreateRecipeCategory.Builder<>(ElectrolysisRecipe.class)
 			.addTypedRecipes(ElectrolysisRecipeType.INFO)
 			.catalyst(EBBlocks.ELECTROLYSIS_BASIN::get)
+			.catalyst(EBBlocks.REFRACTORY_ELECTROLYSIS_BASIN::get)
 			.itemIcon(EBBlocks.ELECTROLYSIS_BASIN.get())
 			.emptyBackground(177, 100)
 			.build(ElectrolysisRecipeType.ID, ElectrolysisCategory::new);

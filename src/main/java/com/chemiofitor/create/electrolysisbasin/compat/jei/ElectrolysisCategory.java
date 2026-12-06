@@ -17,6 +17,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
 import net.minecraft.world.item.crafting.Ingredient;
 
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -97,18 +98,20 @@ public class ElectrolysisCategory extends CreateRecipeCategory<ElectrolysisRecip
 		AllGuiTextures.JEI_LONG_ARROW.render(graphics, 52, ROW_Y + 3);
 
 		// 工作盆画在正中间，盆口冒气泡（坐标对齐 Create 的 PressingCategory）
-		basin.draw(graphics, getWidth() / 2 - 17, 22);
+		// 低温配方用标准盆，高温配方换成耐热盆
+		basin.draw(graphics, getWidth() / 2 - 17, 22, recipe.minTemperature() > 250f);
 
 		// 只标注电解电压和槽电阻（电荷量不显示，玩家用仪表测）
 		Component info = Component.translatable("electrolysisbasin.jei.cell",
 			String.format("%.2f", recipe.voltage()),
-			String.format("%.2f", recipe.resistance()));
+			String.format("%.2f", recipe.resistance()))
+			.withStyle(Style.EMPTY.withColor(0x3B7FD4));
 		if (recipe.minTemperature() > 0)
 			info = info.copy()
 				.append(Component.literal(String.format("   \u2265 %.0f \u00b0C", recipe.minTemperature()))
-					.withStyle(ChatFormatting.GOLD));
+					.withStyle(Style.EMPTY.withColor(0xFF5555)));
 		var font = Minecraft.getInstance().font;
-		graphics.drawString(font, info, (getWidth() - font.width(info)) / 2, 84, 0x8B8B8B, false);
+		graphics.drawString(font, info, (getWidth() - font.width(info)) / 2, 84, 0x3B7FD4, false);
 	}
 
 	private static int outputX(int index) {
