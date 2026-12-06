@@ -4,11 +4,11 @@
 
 ### Summary
 
-为机械动力添加一台由交错电网供电的电解工作盆：槽电压超过电解液的分解电压才会产生电流，产量按累计电荷量计算，氢气、氧气等产物通过机巧新生的气体系统输出。
+为机械动力添加由交错电网供电的电解工作盆：电压决定电流、电流决定产量。标准盆做常温工艺，耐热盆做熔盐级别的高温工艺，配方还可以要求最低温度。
 
 ### Description
 
-**电解工作盆（Electrolysis Basin）** 是机械动力的附属方块，把交错电网（Create: Power Grid）的直流电接进一只盆里，用真实的电压、电流与电荷关系驱动电解反应。
+**电解工作盆** 是机械动力的附属方块，把交错电网（Create: Power Grid）的直流电接进盆里，用真实的电压、电流与电荷关系驱动电解反应。它包含两台机器：标准盆用于常温工艺，耐热盆用于高温工艺。
 
 #### 电学模型
 
@@ -16,49 +16,46 @@
 
 - 槽电压低于分解电压 E0 时几乎不导电，没有电流、没有产物；
 - 超过 E0 后按 `I = (U − E0) / R` 通流，R 为该配方的槽电阻；
-- 曲线是奇对称的——正接反接都能电解，只是阴阳极互换。
+- 曲线奇对称——正接反接都能电解，只是阴阳极互换。
 
-这条折线作为自定义元件接入交错电网的 MNA 求解器，因此电源内阻、线路压降、变压器抽头都会真实影响工作点。电解槽是低压大电流设备，把 26 V 的太阳能板直接接上去只会让它过热炸掉；正确做法是先降压。
+#### 连续产出
 
-#### 法拉第计量
+产量跟着电荷走，而不是跟着时间走：每 tick 进度推进 `|I| × dt / charge`，产物与消耗按比例补成整数，因此电流越大出得越快，而不是一顿一顿地整批产出。一 tick 可以跨过多批。
 
-产量不按时间计算，而按电荷计算：每 tick 累计 `Q += |I| × 0.05 C`，攒够配方要求的电荷量才产出一批。电压越高电流越大、批次越快，但 `I²R` 的损耗同时变成热。方块额定约 80 W，超过 180 °C 会爆炸。
+#### 温度
+
+配方可以要求最低温度。温度不够时机器仍然通流、继续升温，但不产出；护目镜显示「温度不足」，JEI 在配方底部标出需求。
+
+- `I²R` 自热是主要升温手段——加大电流才能上高温；
+- 盆下方的烈焰人燃烧室可额外注入功率（可配置）；
+- 每台机器有自己的过热点，持续超过就会爆炸：标准盆 250 °C，耐热盆 800 °C。
 
 #### 气体
 
-产物走机巧新生（Create Crafted Beginning）的气体系统，可以接气密管道、气罐与气体注入室：
+产物走机巧新生（Create Crafted Beginning）的气体系统：
 
-- 输出 3×1000 L 气罐，压力上限 1 atm（每罐 1000 GU）；
-- 盆口敞着时气体直接逸散到空气（带 CCB 的释放反馈），罐里的存量也会持续排空；
+- 标准盆输出 3×1000 L 气罐，耐热盆 3×2000 L，压力上限均为 1 atm；
+- 盆口敞着时气体直接逸散到空气，罐里的存量也会持续排空；
 - 盖上任意满碰撞箱方块，或放置 `electrolysisbasin:gas_seals` 标签里的方块（气密泵、气密管道等）即可封口收集。
 
 #### 交互
 
-- 用交错电网的**设备接线器**在四个水平面接电，无需专用接线柱；
-- 管道注液、漏斗投料、六面物品/流体/气体能力；
-- 工程师护目镜显示当前配方的电压与电阻、逸散/堵塞状态、内容物；
-- JEI 提供带动态方块与气泡效果的电解分类。
+- 标准盆自带两个接线柱（位于相对的两个面），可以直接接线，也可以在任意水平面贴设备接线器；
+- 耐热盆没有接线柱，只能通过设备接线器接电；
+- 六面的物品 / 流体 / 气体能力，管道注液、漏斗投料；
+- 工程师护目镜显示配方电压与电阻，以及状态行（没有电解液 / 气体逸散中 / 输出已满 / 温度不足）和内容物；
+- JEI 分类带动态盆与气泡效果，两台机器都登记为催化剂，高温配方自动切换成耐热盆模型；
+- Ponder 提供标准盆的入门场景。
 
-#### 当前内容
+#### 配方与脚本
 
-- 电解工作盆方块（借用机械动力盆体比例的自有模型）；
-- 水电解配方：250 mB 水 → 500 GU 氢气 + 250 GU 氧气（E0 6.0 V / R 3.0 Ω / 48.25 C）；
-- 完整的电学、热学、气体与 JEI 支持。
+- 示例配方：1 mB 水 → 2 GU 氢气 + 1 GU 氧气（E0 6.0 V / R 3.0 Ω / 0.193 C）；
+- 配方是内容入口：物品、流体、气体原料与产物，外加 `voltage`、`resistance`、`charge`、`min_temperature`；
+- KubeJS：`event.recipes.electrolysisbasin.electrolysis(...)`，支持 `.minTemperature(...)`，气体用机巧新生的 `CCBGas.of(...)`。
 
-#### 依赖
+#### 配置
 
-| 模组 | 版本 |
-| --- | --- |
-| Minecraft / NeoForge | 1.21.1 / 21.1.251+ |
-| Create | 6.0.10 |
-| Create: Power Grid（交错电网） | 0.6.2 |
-| Create Crafted Beginning（机巧新生） | 0.1.2 |
-
-JEI 为可选依赖，仅提供配方查看。
-
-#### 计划
-
-更多电解配方（盐水、金属沉积、熔盐电解）、流体液面渲染、粒子与音效强化、数据生成。
+`config/electrolysisbasin-server.toml` 按机器分节提供过热点、热质量、散热系数与产量倍率，另有外热功率和"退回整批产出"的开关。
 
 ---
 
@@ -66,58 +63,53 @@ JEI 为可选依赖，仅提供配方查看。
 
 ### Summary
 
-An electrolysis basin for Create, powered by Create: Power Grid. Current only flows once the cell voltage exceeds the electrolyte's decomposition voltage, production scales with accumulated charge, and gases are handled by Create Crafted Beginning's gas system.
+An electrolysis basin for Create, powered by Create: Power Grid — voltage drives current, current drives output. A standard basin for ambient processes and a refractory one for molten-salt temperatures, with optional minimum-temperature recipes.
 
 ### Description
 
-**Electrolysis Basin** is a Create addon block that routes direct current from Create: Power Grid into a basin and drives electrolysis with real voltage, current and charge relationships.
+**Electrolysis Basin** is a Create addon that routes direct current from [Power Grid](https://www.curseforge.com/minecraft/mc-mods/power-grid) into a basin and drives electrolysis with real voltage, current and charge relationships. It ships as two machines: a standard basin for ambient processes and a refractory basin for high-temperature work.
 
 #### Electrical model
-
-The cell is not a fixed resistor but a nonlinear, piecewise-linear element with a decomposition voltage:
 
 - below E0 the cell draws almost no current — no current, no products;
 - above E0 it conducts as `I = (U − E0) / R`, where R is the recipe's cell resistance;
 - the curve is odd-symmetric, so reversed polarity still electrolyses, only swapping anode and cathode.
 
-The element is stamped directly into Power Grid's MNA solver, so source impedance, wire drop and transformer taps all affect the operating point. The cell is a low-voltage, high-current device: feeding it from a 26 V solar panel will overheat and destroy it — step the voltage down first.
+#### Continuous production
 
-#### Faraday accounting
+Production follows charge, not wall time: every tick the basin advances `progress` by `|I| × dt / charge` and tops up integer outputs and inputs proportionally, so throughput scales smoothly with current instead of arriving in chunky batches. A single tick may span several batches.
 
-Production is driven by charge, not by time: the basin accumulates `Q += |I| × 0.05 C` each tick and emits a batch once the recipe's charge requirement is met. Higher voltage means more current and faster batches, but `I²R` losses become heat. The block is rated around 80 W and explodes above 180 °C.
+#### Temperature
+
+Recipes can require a minimum temperature. Below it the basin still conducts and heats up, but does not produce; goggles report "Too cold" and JEI marks the requirement under the recipe.
+
+- `I²R` self-heating is the main heat source — push more current to reach higher temperatures;
+- a blaze burner placed underneath injects extra power (configurable);
+- each machine has its own overheat temperature and explodes when it stays above it: 250 °C for the standard basin, 800 °C for the refractory one.
 
 #### Gases
 
-Products use Create Crafted Beginning's gas system and connect to airtight pipes, tanks and the gas injection chamber:
+Products use [Create Crafted Beginning](https://www.curseforge.com/minecraft/mc-mods/create-crafted-beginning)'s gas system.
 
-- 3×1000 L output tanks, capped at 1 atm (1000 GU per tank);
-- with the basin open to the sky, produced gas vents to the atmosphere (with CCB's release feedback) and stored gas is drained as well;
+- 3×1000 L output tanks on the standard basin, 3×2000 L on the refractory one, capped at 1 atm;
+- with the basin open to the sky, produced gas vents to the atmosphere (with CCB's release feedback) and stored gas drains as well;
 - cover the opening with any full-collision block, or place a block from the `electrolysisbasin:gas_seals` tag (airtight pumps, pipes, …) to seal it and collect gas.
 
 #### Interaction
 
-- Power it with Power Grid **device connectors** on any of the four horizontal faces — no dedicated terminals;
+- the standard basin has two built-in terminals on opposite faces — run wires straight to them, or attach Power Grid **device connectors** to any horizontal face;
+- the refractory basin has no terminals and is powered through device connectors;
 - fluid pipes, funnels and item/fluid/gas capabilities on all six sides;
-- Engineer's goggles show the active recipe's voltage and resistance, venting/blocked state and contents;
-- a JEI category with an animated basin and bubbling effects.
+- Engineer's goggles show the active recipe's voltage and resistance plus status lines (no electrolyte / venting / output full / too cold) and the contents;
+- a JEI category with an animated basin and bubbling effects, listing both machines as catalysts and switching to the refractory model for hot recipes;
+- a Ponder scene covering the standard setup.
 
-#### Current content
+#### Recipes and scripting
 
-- the electrolysis basin block (own model, basin proportions);
-- water electrolysis: 250 mB water → 500 GU hydrogen + 250 GU oxygen (E0 6.0 V / R 3.0 Ω / 48.25 C);
-- full electrical, thermal, gas and JEI support.
+- example recipe: 1 mB water → 2 GU hydrogen + 1 GU oxygen (E0 6.0 V / R 3.0 Ω / 0.193 C);
+- recipes are the content entry point: item, fluid and gas ingredients and results plus `voltage`, `resistance`, `charge` and `min_temperature`;
+- KubeJS: `event.recipes.electrolysisbasin.electrolysis(...)` with `.minTemperature(...)`, using Create Crafted Beginning's `CCBGas.of(...)` for gases.
 
-#### Requirements
+#### Configuration
 
-| Mod | Version |
-| --- | --- |
-| Minecraft / NeoForge | 1.21.1 / 21.1.251+ |
-| Create | 6.0.10 |
-| Create: Power Grid | 0.6.2 |
-| Create Crafted Beginning | 0.1.2 |
-
-JEI is optional and only provides recipe viewing.
-
-#### Roadmap
-
-More recipes (brine, metal deposition, molten salt electrolysis), fluid surface rendering, additional particles and sounds, data generation.
+`config/electrolysisbasin-server.toml` exposes per-machine overheat temperature, thermal mass, dissipation factor and production multiplier, plus the external heat values and a switch that restores whole-batch production.
