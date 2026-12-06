@@ -326,8 +326,11 @@ public class ElectrolysisBasinBlockEntity extends ElectricBlockEntity implements
 				return false;
 		}
 
+		// 连续产出时按 tick 小口消耗，只要还有一点原料就继续匹配；
+		// 整批模式仍然要求凑够一整批，避免产出和消耗对不上。
+		boolean continuous = EBConfig.CONTINUOUS_OUTPUT.get();
 		for (SizedFluidIngredient ingredient : recipe.getFluidIngredients())
-			if (countFluid(ingredient) < ingredient.amount())
+			if (countFluid(ingredient) < (continuous ? 1 : ingredient.amount()))
 				return false;
 
 		// 盆里不能有配方用不上的流体：否则像熔岩 + 水这种情况会把熔岩“无视”掉直接电解水
@@ -347,7 +350,7 @@ public class ElectrolysisBasinBlockEntity extends ElectricBlockEntity implements
 		}
 
 		for (SizedGasIngredient ingredient : recipe.getGasIngredients())
-			if (countGas(ingredient) < ingredient.amount())
+			if (countGas(ingredient) < (continuous ? 1 : ingredient.amount()))
 				return false;
 
 		// 气体同理：输入罐里不能有配方用不上的气体
@@ -484,67 +487,89 @@ public class ElectrolysisBasinBlockEntity extends ElectricBlockEntity implements
 
 		double scale = tier().settings().outputScale().get();
 		double delta = amps * TICK_SECONDS * scale / recipe.charge();
-		double next = progress + delta;
-		double upTo = Math.min(next, 1.0);
-		boolean wraps = next >= 1.0;
+
+		// 一 tick 的电荷可能超过一整批（批次很小时），所以按剩余批次循环推进
+		boolean changed = false;
+		int guard = 0;
+		while (delta > 1e-9 && guard++ < 64) {
+			double step = Math.min(delta, 1.0 - progress);
+			if (step <= 1e-9)
+				break;
+			if (!produceFraction(recipe, step))
+				break;
+
+			progress += step;
+			delta -= step;
+			changed = true;
+
+			if (progress >= 1.0 - 1e-9) {
+				progress = 0;
+				rollBatch(recipe);
+			}
+		}
+
+		if (changed)
+			setChanged();
+	}
+
+	/** 推进 step（0..1 批）并结算这一小段的产物与消耗；放不下时返回 false。 */
+	private boolean produceFraction(ElectrolysisRecipe recipe, double step) {
+		double from = progress;
+		double to = progress + step;
 
 		List<ItemStack> itemResults = batchItemResults;
 		int[] itemOut = new int[itemResults.size()];
 		for (int i = 0; i < itemResults.size(); i++) {
 			int units = itemResults.get(i).getCount();
-			itemOut[i] = (int) Math.floor(upTo * units) - (int) Math.floor(progress * units);
+			itemOut[i] = (int) Math.floor(to * units) - (int) Math.floor(from * units);
 		}
 
 		List<FluidStack> fluidResults = recipe.getFluidResults();
 		int[] fluidOut = new int[fluidResults.size()];
 		for (int i = 0; i < fluidResults.size(); i++) {
 			int amount = fluidResults.get(i).getAmount();
-			fluidOut[i] = (int) Math.floor(upTo * amount) - (int) Math.floor(progress * amount);
+			fluidOut[i] = (int) Math.floor(to * amount) - (int) Math.floor(from * amount);
 		}
 
 		List<GasStack> gasResults = recipe.getGasResults();
 		long[] gasOut = new long[gasResults.size()];
 		for (int i = 0; i < gasResults.size(); i++) {
 			long amount = gasResults.get(i).getAmount();
-			gasOut[i] = (long) Math.floor(upTo * amount) - (long) Math.floor(progress * amount);
+			gasOut[i] = (long) Math.floor(to * amount) - (long) Math.floor(from * amount);
 		}
 
 		// 输入按同一比例消耗
 		List<Ingredient> itemInputs = recipe.getIngredients();
 		int[] itemIn = new int[itemInputs.size()];
 		for (int i = 0; i < itemInputs.size(); i++)
-			itemIn[i] = (int) Math.floor(upTo) - (int) Math.floor(progress);
+			itemIn[i] = (int) Math.floor(to) - (int) Math.floor(from);
 
 		List<SizedFluidIngredient> fluidInputs = recipe.getFluidIngredients();
 		int[] fluidIn = new int[fluidInputs.size()];
 		for (int i = 0; i < fluidInputs.size(); i++) {
 			int amount = fluidInputs.get(i).amount();
-			fluidIn[i] = (int) Math.floor(upTo * amount) - (int) Math.floor(progress * amount);
+			fluidIn[i] = (int) Math.floor(to * amount) - (int) Math.floor(from * amount);
 		}
 
 		List<SizedGasIngredient> gasInputs = recipe.getGasIngredients();
 		long[] gasIn = new long[gasInputs.size()];
 		for (int i = 0; i < gasInputs.size(); i++) {
 			long amount = gasInputs.get(i).amount();
-			gasIn[i] = (long) Math.floor(upTo * amount) - (long) Math.floor(progress * amount);
+			gasIn[i] = (long) Math.floor(to * amount) - (long) Math.floor(from * amount);
 		}
 
 		if (!hasInputs(itemInputs, itemIn, fluidInputs, fluidIn, gasInputs, gasIn))
-			return;
+			return false;
 
 		if (!canAcceptPartial(itemResults, itemOut, fluidResults, fluidOut, gasResults, gasOut)) {
 			outputBlocked = true;
-			return;
+			return false;
 		}
 		outputBlocked = false;
 
 		consumeInputs(itemInputs, itemIn, fluidInputs, fluidIn, gasInputs, gasIn);
 		emitOutputs(itemResults, itemOut, fluidResults, fluidOut, gasResults, gasOut);
-
-		progress = wraps ? next - 1.0 : next;
-		if (wraps)
-			rollBatch(recipe);
-		setChanged();
+		return true;
 	}
 
 	/** 关闭连续产出时退回整批产出。 */
@@ -865,6 +890,10 @@ public class ElectrolysisBasinBlockEntity extends ElectricBlockEntity implements
 		inputInventory.deserializeNBT(registries, compound.getCompound("InputItems"));
 		outputInventory.deserializeNBT(registries, compound.getCompound("OutputItems"));
 		progress = compound.getDouble("Progress");
+		// 旧版本可能把 progress 累到 1 以上，这里归一化
+		if (!Double.isFinite(progress) || progress < 0)
+			progress = 0;
+		progress -= Math.floor(progress);
 		displayVoltage = compound.getFloat("Voltage");
 		displayCurrent = compound.getFloat("Current");
 		displayPower = compound.getFloat("Power");

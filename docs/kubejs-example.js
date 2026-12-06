@@ -6,14 +6,14 @@
 ServerEvents.recipes(event => {
     // 水电解：500 mB 水 → 1000 GU 氢气 + 500 GU 氧气
     event.recipes.electrolysisbasin.electrolysis(
-        [Fluid.of('minecraft:water', 500)],
+        [Fluid.of('minecraft:water', 1)],
         [
             CCBGas.of('electrolysisbasin:hydrogen', 1000),
             CCBGas.of('electrolysisbasin:oxygen', 500)
         ],
         6.0,   // 分解电压 E0（V）
         3.0,   // 槽电阻 R（Ω）
-        48.25  // 每批所需电荷（C），产量与电流成正比
+        0.193  // 每批所需电荷（C），产量与电流成正比
     ).id('electrolysisbasin:kubejs_water')
 
     // 带物品产物的例子
