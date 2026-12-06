@@ -105,13 +105,13 @@ public class ElectrolysisCategory extends CreateRecipeCategory<ElectrolysisRecip
 		Component info = Component.translatable("electrolysisbasin.jei.cell",
 			String.format("%.2f", recipe.voltage()),
 			String.format("%.2f", recipe.resistance()))
-			.withStyle(Style.EMPTY.withColor(0x3B7FD4));
+			.withStyle(Style.EMPTY.withColor(0x8B8B8B));
 		if (recipe.minTemperature() > 0)
 			info = info.copy()
 				.append(Component.literal(String.format("   \u2265 %.0f \u00b0C", recipe.minTemperature()))
 					.withStyle(Style.EMPTY.withColor(0xFF5555)));
 		var font = Minecraft.getInstance().font;
-		graphics.drawString(font, info, (getWidth() - font.width(info)) / 2, 84, 0x3B7FD4, false);
+		graphics.drawString(font, info, (getWidth() - font.width(info)) / 2, 84, 0x8B8B8B, false);
 	}
 
 	private static int outputX(int index) {
