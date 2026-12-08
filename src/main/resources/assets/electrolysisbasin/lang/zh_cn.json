@@ -22,5 +22,6 @@
   "electrolysisbasin.ponder.electrolyze.text_3": "接上合适的电压后开始工作",
   "electrolysisbasin.ponder.electrolyze.text_4": "上方没有完整方块或者集气方块时，气体就会逸散",
   "electrolysisbasin.gui.cold": "温度不足：需要 %s °C",
-  "block.electrolysisbasin.refractory_electrolysis_basin": "耐热电解工作盆"
+  "block.electrolysisbasin.refractory_electrolysis_basin": "耐热电解工作盆",
+  "electrolysisbasin.ponder.electrolyze_with_heating.header": "加热电解"
 }
