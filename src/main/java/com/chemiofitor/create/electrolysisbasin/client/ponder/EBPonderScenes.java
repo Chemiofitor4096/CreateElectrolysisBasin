@@ -35,10 +35,16 @@ public final class EBPonderScenes {
 
 	public static void register(PonderSceneRegistrationHelper<ResourceLocation> helper) {
 		PonderSceneRegistrationHelper<ItemProviderEntry<?, ?>> registrateHelper =
-			helper.withKeyFunction(RegistryEntry::getId);
+				helper.withKeyFunction(RegistryEntry::getId);
 
 		registrateHelper.addStoryBoard(EBBlocks.ELECTROLYSIS_BASIN, "electrolysis_basin",
-			EBPonderScenes::electrolysis, EBPonderTags.ELECTROLYSIS);
+				EBPonderScenes::electrolysis, EBPonderTags.ELECTROLYSIS);
+
+		registrateHelper.addStoryBoard(EBBlocks.ELECTROLYSIS_BASIN, "heating_electrolysis_basin",
+				EBPonderScenes::heating, EBPonderTags.ELECTROLYSIS);
+
+		registrateHelper.addStoryBoard(EBBlocks.REFRACTORY_ELECTROLYSIS_BASIN, "heating_electrolysis_basin",
+				EBPonderScenes::heating, EBPonderTags.ELECTROLYSIS);
 	}
 
 	public static void electrolysis(SceneBuilder builder, SceneBuildingUtil util) {
@@ -102,10 +108,10 @@ public final class EBPonderScenes {
 			double dx = x + 0.25 + world.random.nextDouble() * 0.5;
 			double dz = z + 0.25 + world.random.nextDouble() * 0.5;
 			world.addParticle(ParticleTypes.BUBBLE_POP, dx, surface, dz, 0, 0.02, 0);
-        }, .5f, 120);
+		}, .5f, 120);
 		scene.idle(130);
 		Object f = new Object();
-		Selection selection = util.select().fromTo(1,1,1, 4,4,4);
+		Selection selection = util.select().fromTo(1, 1, 1, 4, 4, 4);
 		scene.overlay().showOutline(PonderPalette.OUTPUT, f, selection, 20);
 		scene.idle(20);
 		scene.overlay().showText(60)
@@ -123,6 +129,24 @@ public final class EBPonderScenes {
 		scene.idle(10);
 
 		scene.rotateCameraY(180);
+
+		scene.idle(60);
+		scene.markAsFinished();
+	}
+
+	public static void heating(SceneBuilder builder, SceneBuildingUtil util) {
+		PowerGridSceneBuilder scene = new PowerGridSceneBuilder(builder);
+		scene.title("electrolyze_with_heating", "Electrolyzing with Heating");
+		scene.configureBasePlate(0, 0, 5);
+		scene.world().showSection(util.select().layer(0), Direction.UP);
+		scene.idle(5);
+
+		BlockPos Basin = util.grid().at(3, 2, 2);
+		BlockPos RBasin = util.grid().at(1, 2, 2);
+
+		scene.world().showSection(util.select().fromTo(Basin, Basin.below()), Direction.DOWN);
+		scene.idle(5);
+		scene.world().showSection(util.select().fromTo(RBasin, RBasin.below()), Direction.DOWN);
 
 		scene.idle(60);
 		scene.markAsFinished();

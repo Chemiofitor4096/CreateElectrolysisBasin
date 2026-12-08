@@ -16,6 +16,7 @@
   "electrolysisbasin.ponder.electrolyze.text_2": "It can not output automatically",
   "electrolysisbasin.ponder.electrolyze.text_3": "Start working after connecting to the appropriate voltage",
   "electrolysisbasin.ponder.electrolyze.text_4": "If there is no cover above, the gas will escape",
+  "electrolysisbasin.ponder.electrolyze_with_heating.header": "Electrolyzing with Heating",
   "electrolysisbasin.ponder.tag.electrolysis": "Electrolysis",
   "electrolysisbasin.ponder.tag.electrolysis.description": "Components which turn electricity into chemical products",
   "electrolysisbasin.recipe.electrolysis": "Electrolysis",

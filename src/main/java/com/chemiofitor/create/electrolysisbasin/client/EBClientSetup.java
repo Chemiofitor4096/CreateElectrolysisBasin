@@ -14,7 +14,7 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
  * 之后新写的场景只要在 {@link com.chemiofitor.create.electrolysisbasin.client.ponder.EBPonderScenes}
  * 里注册即可，不用再动这里。
  */
-@EventBusSubscriber(modid = CreateElectrolysisBasin.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = CreateElectrolysisBasin.MODID, value = Dist.CLIENT)
 public final class EBClientSetup {
 	private EBClientSetup() {
 	}
