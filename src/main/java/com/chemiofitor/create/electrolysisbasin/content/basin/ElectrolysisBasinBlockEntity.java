@@ -259,9 +259,9 @@ public class ElectrolysisBasinBlockEntity extends ElectricBlockEntity implements
 			return;
 		}
 
-		// 允许降到环境温度以下，但接近配置的下限时按剩余温差节流，避免越过下限
+		// 允许降到环境温度以下；只在接近绝对零度时按剩余温差节流，避免触发热学的重置保护
 		float temperature = thermalBehaviour.getTemperature();
-		double headroom = temperature - EBConfig.MIN_TEMPERATURE.get();
+		double headroom = temperature - ABSOLUTE_ZERO_MARGIN;
 		if (headroom <= 0) {
 			displayCooling = false;
 			return;
@@ -271,6 +271,9 @@ public class ElectrolysisBasinBlockEntity extends ElectricBlockEntity implements
 		thermalBehaviour.applyTickPower(-Math.min(watts, maxCooling));
 		displayCooling = true;
 	}
+
+	/** 绝对零度安全边界：低于它热学系统会把温度重置回环境温度，所以这里提前节流。 */
+	private static final double ABSOLUTE_ZERO_MARGIN = -273.0;
 
 	/** 当前档位的热质量（客户端读不到服务端配置时用档位默认值）。 */
 	private double thermalMass() {
