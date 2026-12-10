@@ -51,7 +51,7 @@ src/main/java/com/chemiofitor/create/electrolysisbasin/
     ElectrolysisWire.java               -- 带分解电压的非线性元件
   recipe/                                -- 电解配方（继承 CCB 的 GasProcessingRecipe）
   index/                                 -- 方块/方块实体/标签页/气体/气体标签
-src/main/resources/              -- 手感资源：blockstate、物品模型、掉落物、示例配方、语言
+src/main/resources/              -- 手感资源：blockstate、物品模型、掉落物、语言
 src/main/templates/META-INF/
   neoforge.mods.toml             -- 模板，构建时用 gradle.properties 的版本号展开
 src/generated/resources/         -- runData 输出（尚未接入数据生成）
@@ -70,7 +70,8 @@ src/generated/resources/         -- runData 输出（尚未接入数据生成）
 
 1. `./gradlew runClient`，创造模式物品栏里找"机械动力：电解工作盆"；
 2. 放下后往盆里倒水（桶右键），或用管道灌 250 mB 以上；
-3. 把导线接到盆两侧的**接线柱（Pin）**上，或用 Power Grid 的"设备接线器"贴水平面，接 8–16 V 直流电（12 V 左右约 24 秒出一批 500 GU 氢气 + 250 GU 氧气）；
+3. 把导线接到盆两侧的**接线柱（Pin）**上，或用 Power Grid 的"设备接线器"贴水平面，接 8–16 V 直流电；
+   （本模组不再自带气体与示例配方，工艺配方由配套内容模组或数据包提供，见 `docs/kubejs-example.js`）
 4. 盆口敞着时气体直接逸散；要收集气体就在上方盖一个满碰撞箱方块，或放标签里的气密设备（气密泵、气密管道）。封口后气体进罐（3×1000 L @ 1 atm），罐满且封口会堵塞；
 5. 实际电压 / 电流 / 温度用交错电网的电压表、电流表、温度计测；护目镜只看配方参数、状态和内容物。
 
@@ -82,8 +83,8 @@ src/generated/resources/         -- runData 输出（尚未接入数据生成）
 ServerEvents.recipes(event => {
     event.recipes.electrolysisbasin.electrolysis(
         [Fluid.of('minecraft:water', 250)],                     // 输入：物品 / 流体混放
-        [CCBGas.of('electrolysisbasin:hydrogen', 500),           // 产出气体
-         CCBGas.of('electrolysisbasin:oxygen', 250)],
+        [CCBGas.of('createcraftedbeginning:steam', 500),           // 产出气体
+         CCBGas.of('createcraftedbeginning:moist_air', 250)],
         6.0,    // 分解电压 E0（V）
         3.0,    // 槽电阻 R（Ω）
         48.25   // 每批所需电荷（C）

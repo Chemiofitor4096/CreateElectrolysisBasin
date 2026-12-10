@@ -10,7 +10,7 @@ import net.ty.createcraftedbeginning.api.gas.GasStack;
 import net.ty.createcraftedbeginning.recipe.gas.GasRecipeRequirement;
 
 /**
- * 脚本里表示一份气体：{@code EBGas.of("electrolysisbasin:hydrogen", 500)}。
+ * 脚本里表示一份气体：{@code EBGas.of("createcraftedbeginning:steam", 500)}。
  *
  * <p>输出用 {@link #asStack()}，输入用 {@link #asIngredient()}。
  */

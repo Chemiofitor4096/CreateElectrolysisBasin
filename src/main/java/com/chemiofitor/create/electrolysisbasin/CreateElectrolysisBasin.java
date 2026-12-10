@@ -1,7 +1,6 @@
 package com.chemiofitor.create.electrolysisbasin;
 
 import com.chemiofitor.create.electrolysisbasin.index.EBBlockEntities;
-import com.chemiofitor.create.electrolysisbasin.index.EBGases;
 import com.chemiofitor.create.electrolysisbasin.index.EBBlocks;
 import com.chemiofitor.create.electrolysisbasin.index.EBCreativeModeTabs;
 import com.chemiofitor.create.electrolysisbasin.recipe.ElectrolysisRecipeType;
@@ -30,9 +29,6 @@ public final class CreateElectrolysisBasin {
 
 		REGISTRATE.registerEventListeners(modEventBus);
 		REGISTRATE.defaultCreativeTab(EBCreativeModeTabs.MAIN, "main_tab");
-
-		// 气体注册表是机巧新生的 createcraftedbeginning:gas，必须用它自己的 DeferredRegister
-		EBGases.GASES.register(modEventBus);
 
 		// 和交错电网一样：方块实现 IHaveElectricProperties，物品 tooltip 由这里挂上
 		REGISTRATE.setTooltipModifierFactory(item -> {

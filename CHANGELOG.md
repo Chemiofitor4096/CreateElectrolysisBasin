@@ -3,17 +3,41 @@
 所有值得记录的改动都会写在这里。格式参考 [Keep a Changelog](https://keepachangelog.com/)，版本号遵循语义化版本。
 All notable changes are documented here. Format follows Keep a Changelog; versions use semantic versioning.
 
-## [Unreleased]
+## [0.3.0] — 2026-12-10
+
+走向"最终形态"的一版：机器本身定型，具体工艺内容交给配套模组。
 
 ### 中文
 
-- **耐热盆调整**：储罐容量与标准盆一致（2×1000 mB / 3×1000 L），热质量从 6 提高到 10，升温明显更慢。
-- **物品 tooltip**：按住 Shift 展开机器属性——过热点、过热前最大功率、液体与气体容量；格式与交错电网的方块一致（「按住 Shift 查看属性」由 Power Grid 的 tooltip 框架提供）。
+#### 新增
+
+- **物品 tooltip**：按住 Shift 展开机器属性——过热点、过热前最大功率、液体与气体容量；「按住 Shift 查看属性」由 Power Grid 的 tooltip 框架提供。
+- **Ponder「加热电解」**：新场景演示两台盆、烈焰人燃烧室与工作盆加热器、温度机制；「电解」分组加入耐热盆。
+
+#### 变更
+
+- **耐热盆**：储罐容量与标准盆一致（2×1000 mB / 3×1000 L），热质量从 6 提高到 10，升温明显更慢；平衡温度不变。
+
+#### 移除
+
+- **移除本模组注册的气体**（氢气、氧气、氯气）与对应的 `c:` 气体标签，以及依赖它们的示例配方。
+  具体工艺配方改由配套内容模组提供；`electrolysisbasin:gas_seals` 标签、气体储罐与六面气体能力全部保留，配方里的气体仍然可以是机巧新生的任意气体。
 
 ### English
 
-- **Refractory basin tuning**: same tank capacity as the standard basin (2×1000 mB / 3×1000 L), thermal mass raised from 6 to 10 so it heats up noticeably slower.
-- **Item tooltip**: hold Shift to expand machine properties — overheat temperature, maximum safe power and fluid/gas capacity, formatted like Power Grid's own blocks ("Hold [Shift] for Properties" comes from Power Grid's tooltip framework).
+#### Added
+
+- **Item tooltip**: hold Shift to expand machine properties — overheat temperature, maximum safe power and fluid/gas capacity; the "Hold [Shift] for Properties" hint comes from Power Grid's tooltip framework.
+- **Ponder "Electrolyzing with Heating"**: a new scene showing both basins, the blaze burner and the basin heater, and how temperature works; the refractory basin joins the Electrolysis index tag.
+
+#### Changed
+
+- **Refractory basin**: tank capacity now matches the standard basin (2×1000 mB / 3×1000 L), thermal mass raised from 6 to 10 so it heats up noticeably slower; equilibrium temperature is unchanged.
+
+#### Removed
+
+- **The mod no longer registers its own gases** (hydrogen, oxygen, chlorine) or their `c:` gas tags, and the example recipes that relied on them are gone.
+  Processing recipes are provided by the companion content mod; the `electrolysisbasin:gas_seals` tag, gas tanks and six-sided gas capability remain, and recipes can still use any Create Crafted Beginning gas.
 
 ## [0.2.0] — 2026-12-06
 

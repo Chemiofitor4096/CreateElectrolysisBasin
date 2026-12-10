@@ -49,7 +49,7 @@
 
 #### 配方与脚本
 
-- 示例配方：1 mB 水 → 2 GU 氢气 + 1 GU 氧气（E0 6.0 V / R 3.0 Ω / 0.193 C）；
+- 本模组不自带气体和示例配方：具体工艺由配套内容模组或数据包提供，示例见 `docs/kubejs-example.js`；
 - 配方是内容入口：物品、流体、气体原料与产物，外加 `voltage`、`resistance`、`charge`、`min_temperature`；
 - KubeJS：`event.recipes.electrolysisbasin.electrolysis(...)`，支持 `.minTemperature(...)`，气体用机巧新生的 `CCBGas.of(...)`。
 
@@ -106,7 +106,7 @@ Products use [Create Crafted Beginning](https://www.curseforge.com/minecraft/mc-
 
 #### Recipes and scripting
 
-- example recipe: 1 mB water → 2 GU hydrogen + 1 GU oxygen (E0 6.0 V / R 3.0 Ω / 0.193 C);
+- the mod ships no gases or example recipes: content is provided by the companion mod or a datapack, see `docs/kubejs-example.js`;
 - recipes are the content entry point: item, fluid and gas ingredients and results plus `voltage`, `resistance`, `charge` and `min_temperature`;
 - KubeJS: `event.recipes.electrolysisbasin.electrolysis(...)` with `.minTemperature(...)`, using Create Crafted Beginning's `CCBGas.of(...)` for gases.
 

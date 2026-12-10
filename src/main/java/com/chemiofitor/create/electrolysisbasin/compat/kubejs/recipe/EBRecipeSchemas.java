@@ -27,7 +27,7 @@ import net.ty.createcraftedbeginning.recipe.gas.GasRecipeRequirement;
  * <pre>{@code
  * event.recipes.electrolysisbasin.electrolysis(
  *     [Fluid.of('minecraft:water', 250)],          // 输入：物品或流体
- *     [EBGas.of('electrolysisbasin:hydrogen', 500)], // 产出气体
+ *     [EBGas.of('createcraftedbeginning:steam', 500)], // 产出气体
  *     6.0, 3.0, 48.25                              // 分解电压 V / 槽电阻 Ω / 每批电荷 C
  * )
  * }</pre>

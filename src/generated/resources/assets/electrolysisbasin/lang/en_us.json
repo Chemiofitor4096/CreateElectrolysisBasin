@@ -26,8 +26,5 @@
   "electrolysisbasin.tooltip.fluid_capacity": "Fluid capacity:",
   "electrolysisbasin.tooltip.gas_capacity": "Gas capacity:",
   "electrolysisbasin.tooltip.overheat": "Overheat temperature:",
-  "gas.electrolysisbasin.chlorine": "Chlorine",
-  "gas.electrolysisbasin.hydrogen": "Hydrogen",
-  "gas.electrolysisbasin.oxygen": "Oxygen",
   "itemGroup.electrolysisbasin.main": "Create Electrolysis Basin"
 }

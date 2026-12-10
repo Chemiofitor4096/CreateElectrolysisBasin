@@ -44,9 +44,6 @@ public class EBPonderLangGen extends LanguageProvider {
 
 		add("electrolysisbasin.jei.cell", "Cell voltage %s V  resistance %s \u03a9");
 
-		add("gas.electrolysisbasin.hydrogen", "Hydrogen");
-		add("gas.electrolysisbasin.oxygen", "Oxygen");
-		add("gas.electrolysisbasin.chlorine", "Chlorine");
 
 		PonderIndex.addPlugin(new EBPonderPlugin());
 		PonderIndex.getLangAccess().provideLang(CreateElectrolysisBasin.MODID, this::add);

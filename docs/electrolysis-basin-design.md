@@ -1,5 +1,8 @@
 # 电解工作盆 · 设计文档
 
+> 状态（0.3.0）：本模组已移除自己注册的气体，机器保留气体能力与 `gas_seals` 标签，具体工艺配方由配套内容模组提供。本文中关于氢/氧/氯的段落是设计过程记录。
+
+
 > 目标方块：`electrolysisbasin:electrolysis_basin`（电解工作盆）
 > 环境：Minecraft 1.21.1 / NeoForge 21.1.251 / Create 6.0.10-280 / Create: Power Grid 0.6.2 / Create Crafted Beginning 0.1.2（气体）
 > 状态：设计稿 + 三个已编译通过的骨架类（见 4.3）。所有 API 结论都来自本机 jar 反编译 + 对应源码分支核对，见文末「依据」。
