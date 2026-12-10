@@ -7,11 +7,11 @@ All notable changes are documented here. Format follows Keep a Changelog; versio
 
 ### 中文
 
-- **冷却兼容**：盆正下方放一台处于 CHILLED 状态的旋风人冷却器（机巧新生）时，会按 `[heat] coolingSourceWatts`（默认 120 W）注入负功率降温；温度不会低于环境温度。护目镜显示「冷却中」。
+- **冷却兼容**：盆正下方放一台处于 CHILLED 状态的旋风人冷却器（机巧新生）时，会按 `[heat] coolingSourceWatts`（默认 120 W）注入负功率降温，温度可以降到环境温度以下，最低由 `minTemperature`（默认 −100 °C）限制。护目镜显示「冷却中」。
 
 ### English
 
-- **Cooling compatibility**: a chilled Breeze Cooler from Create Crafted Beginning placed directly under the basin injects negative power (configurable via `[heat] coolingSourceWatts`, default 120 W); the basin never cools below ambient. Goggles show "Cooling".
+- **Cooling compatibility**: a chilled Breeze Cooler from Create Crafted Beginning placed directly under the basin injects negative power (configurable via `[heat] coolingSourceWatts`, default 120 W). The basin can go below ambient, down to the configurable `minTemperature` floor (default -100 °C). Goggles show "Cooling".
 
 ## [0.3.0] — 2026-12-10
 

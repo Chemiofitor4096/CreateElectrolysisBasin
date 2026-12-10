@@ -19,6 +19,7 @@ public final class EBConfig {
 	public static final ModConfigSpec.DoubleValue BLAZE_SEETHING_WATTS;
 	public static final ModConfigSpec.BooleanValue CONTINUOUS_OUTPUT;
 	public static final ModConfigSpec.DoubleValue COOLING_SOURCE_WATTS;
+	public static final ModConfigSpec.DoubleValue MIN_TEMPERATURE;
 
 	public static final MachineSettings STANDARD;
 	public static final MachineSettings REFRACTORY;
@@ -44,8 +45,12 @@ public final class EBConfig {
 			.define("continuousOutput", true);
 		COOLING_SOURCE_WATTS = builder
 			.comment("Watts removed by a cooling source directly under the basin (a chilled Breeze Cooler).",
-				"Applied as negative power; the basin never cools below ambient.")
+				"Applied as negative power, so the basin can go below ambient.")
 			.defineInRange("coolingSourceWatts", 120.0, 0.0, 10000.0);
+		MIN_TEMPERATURE = builder
+			.comment("Lowest temperature (C) a cooling source can pull the basin down to.",
+				"Must stay above absolute zero (-273); the cooler throttles as it approaches this floor.")
+			.defineInRange("minTemperature", -100.0, -273.0, 10000.0);
 		builder.pop();
 
 		STANDARD = machine(builder, "electrolysis_basin", 250.0, 3.0, 0.55);

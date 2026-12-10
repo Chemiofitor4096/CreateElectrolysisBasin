@@ -248,8 +248,7 @@ public class ElectrolysisBasinBlockEntity extends ElectricBlockEntity implements
 			displayCooling = false;
 			return;
 		}
-		if (thermalBehaviour.getTemperature() <= ThermalBehaviour.STANDARD_TEMPERATURE
-			|| !(level.getBlockEntity(worldPosition.below()) instanceof BreezeCoolerBlockEntity cooler)
+		if (!(level.getBlockEntity(worldPosition.below()) instanceof BreezeCoolerBlockEntity cooler)
 			|| cooler.getFrostLevel() != BreezeCoolerBlock.FrostLevel.CHILLED) {
 			displayCooling = false;
 			return;
@@ -259,8 +258,24 @@ public class ElectrolysisBasinBlockEntity extends ElectricBlockEntity implements
 			displayCooling = false;
 			return;
 		}
-		thermalBehaviour.applyTickPower(-watts);
+
+		// 允许降到环境温度以下，但接近配置的下限时按剩余温差节流，避免越过下限
+		float temperature = thermalBehaviour.getTemperature();
+		double headroom = temperature - EBConfig.MIN_TEMPERATURE.get();
+		if (headroom <= 0) {
+			displayCooling = false;
+			return;
+		}
+		double mass = thermalMass();
+		double maxCooling = headroom * 20.0 * mass;
+		thermalBehaviour.applyTickPower(-Math.min(watts, maxCooling));
 		displayCooling = true;
+	}
+
+	/** 当前档位的热质量（客户端读不到服务端配置时用档位默认值）。 */
+	private double thermalMass() {
+		BasinTier tier = tier();
+		return EBConfig.SPEC.isLoaded() ? tier.settings().thermalMass().get() : tier.defaultThermalMass();
 	}
 
 	/** 盆下方烈焰人燃烧室的加热功率，按配置折算成瓦特注入热学。 */

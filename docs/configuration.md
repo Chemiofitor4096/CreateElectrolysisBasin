@@ -22,7 +22,8 @@
 | `blazeBurnerKindledWatts` | `50.0` | 盆下方烈焰人燃烧室处于 KINDLED 时注入的功率（W） |
 | `blazeBurnerSeethingWatts` | `120.0` | SEETHING 时注入的功率（W） |
 | `continuousOutput` | `true` | `true` 每 tick 连续产出；`false` 退回整批产出（攒满 charge 才出一批） |
-| `coolingSourceWatts` | `120.0` | 正下方冷源（旋风人冷却器处于 CHILLED）注入的**负功率**（W）；温度不会低于环境温度 |
+| `coolingSourceWatts` | `120.0` | 正下方冷源（旋风人冷却器处于 CHILLED）注入的**负功率**（W） |
+| `minTemperature` | `-100.0` | 冷却能把机器拉到的最低温度（°C），接近时自动节流，必须高于绝对零度 |
 
 ### `[electrolysis_basin]` / `[refractory_electrolysis_basin]`
 
@@ -83,10 +84,11 @@ continuousOutput = false
 [heat]
 coolingSourceWatts = 120.0    # 盆正下方放一台 CHILLED 的旋风人冷却器即可
 ```
-冷却按负功率处理，参与同一个热学公式，所以：
-- 标准盆 93 W 电功率 + 120 W 冷却 → 净功率为负，温度会落到环境温度并停在那里；
+冷却按负功率处理，参与同一个热学公式（`T_eq = 环境温度 + 净功率 / 散热系数`），所以：
+- 标准盆 93 W 电功率 + 120 W 冷却 → 净功率为负，温度会一路降到 `minTemperature`（默认 −100 °C）；
 - 耐热盆在 150 W 时可以用 60 W 冷却把平衡温度从 ~520 °C 压到 ~320 °C；
-- 冷却只在温度高于环境温度时生效，不会把机器冻到环境温度以下。
+- 冷却可以低于环境温度；接近 `minTemperature` 时会按剩余温差自动减小冷却功率，不会越过下限；
+- 移除冷却器后，机器会按正常散热公式自己回到环境温度。
 
 **只靠外热预热、不用大电流**
 ```toml
