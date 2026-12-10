@@ -28,6 +28,7 @@ public final class EBPonderTags {
 			.register();
 
 		helper.addToTag(ELECTROLYSIS)
-				.add(EBBlocks.ELECTROLYSIS_BASIN.getId());
+				.add(EBBlocks.ELECTROLYSIS_BASIN.getId())
+				.add(EBBlocks.REFRACTORY_ELECTROLYSIS_BASIN.getId());
 	}
 }

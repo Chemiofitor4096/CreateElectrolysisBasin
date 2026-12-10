@@ -18,7 +18,7 @@
   "electrolysisbasin.ponder.electrolyze.text_4": "If there is no cover above, the gas will escape",
   "electrolysisbasin.ponder.electrolyze_with_heating.header": "Electrolyzing with Heating",
   "electrolysisbasin.ponder.electrolyze_with_heating.text_1": "The basin tracks its own temperature: current heats it, and it cools down again when the power is cut",
-  "electrolysisbasin.ponder.electrolyze_with_heating.text_2": "The Burner and Heater can also provider heat for basins",
+  "electrolysisbasin.ponder.electrolyze_with_heating.text_2": "The Burner and Heater can also provide heat for basins",
   "electrolysisbasin.ponder.electrolyze_with_heating.text_3": "The Refractory Electrolysis Basin can withstand a higher maximum temperature",
   "electrolysisbasin.ponder.tag.electrolysis": "Electrolysis",
   "electrolysisbasin.ponder.tag.electrolysis.description": "Components which turn electricity into chemical products",

@@ -26,5 +26,8 @@
   "electrolysisbasin.ponder.electrolyze_with_heating.header": "加热电解",
   "electrolysisbasin.tooltip.overheat": "过热点：",
   "electrolysisbasin.tooltip.fluid_capacity": "液体容量：",
-  "electrolysisbasin.tooltip.gas_capacity": "气体容量："
+  "electrolysisbasin.tooltip.gas_capacity": "气体容量：",
+  "electrolysisbasin.ponder.electrolyze_with_heating.text_1": "工作盆会记录自己的温度：通电时升温，断电后自然冷却",
+  "electrolysisbasin.ponder.electrolyze_with_heating.text_2": "烈焰人燃烧室和工作盆加热器也能为工作盆提供热量",
+  "electrolysisbasin.ponder.electrolyze_with_heating.text_3": "耐热电解工作盆能承受更高的极限温度"
 }

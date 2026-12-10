@@ -3,6 +3,8 @@ package com.chemiofitor.create.electrolysisbasin.client.ponder;
 import com.chemiofitor.create.electrolysisbasin.content.basin.ElectrolysisBasinBlockEntity;
 import com.chemiofitor.create.electrolysisbasin.index.EBBlocks;
 
+import com.simibubi.create.AllBlocks;
+import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
 import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
 import com.tterrag.registrate.util.entry.ItemProviderEntry;
 import com.tterrag.registrate.util.entry.RegistryEntry;
@@ -24,6 +26,10 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.state.BlockState;
+import org.patryk3211.powergrid.PowerGrid;
+import org.patryk3211.powergrid.collections.ModdedBlocks;
+import org.patryk3211.powergrid.collections.ModdedItems;
 import org.patryk3211.powergrid.ponder.base.PowerGridSceneBuilder;
 
 /**
@@ -141,12 +147,46 @@ public final class EBPonderScenes {
 		scene.world().showSection(util.select().layer(0), Direction.UP);
 		scene.idle(5);
 
-		BlockPos Basin = util.grid().at(3, 2, 2);
+		BlockPos CBasin = util.grid().at(3, 2, 2);
 		BlockPos RBasin = util.grid().at(1, 2, 2);
 
-		scene.world().showSection(util.select().fromTo(Basin, Basin.below()), Direction.DOWN);
+		scene.world().showSection(util.select().fromTo(CBasin, CBasin.below()), Direction.DOWN);
 		scene.idle(5);
 		scene.world().showSection(util.select().fromTo(RBasin, RBasin.below()), Direction.DOWN);
+		scene.idle(10);
+
+		scene.overlay().showText(80)
+				.attachKeyFrame()
+				.text("The basin tracks its own temperature: current heats it, and it cools down again when the power is cut");
+		scene.idle(90);
+
+		BlockState heater = ModdedBlocks.BASIN_HEATER.getDefaultState();
+		BlockState burner = AllBlocks.BLAZE_BURNER.getDefaultState()
+				.setValue(BlazeBurnerBlock.HEAT_LEVEL, BlazeBurnerBlock.HeatLevel.SMOULDERING);
+
+		scene.world().setBlock(CBasin.below(), heater, true);
+		scene.idle(5);
+		scene.world().setBlock(RBasin.below(), burner, true);
+		scene.idle(15);
+
+		scene.overlay().showText(60)
+				.attachKeyFrame()
+				.text("The Burner and Heater can also provide heat for basins")
+				.pointAt(util.vector().blockSurface(CBasin.below(), Direction.WEST))
+				.placeNearTarget();
+		scene.idle(70);
+
+		scene.world().setBlock(CBasin.below(), heater.setValue(BlazeBurnerBlock.HEAT_LEVEL, BlazeBurnerBlock.HeatLevel.KINDLED), true);
+		scene.idle(5);
+		scene.world().setBlock(RBasin.below(), burner.setValue(BlazeBurnerBlock.HEAT_LEVEL, BlazeBurnerBlock.HeatLevel.KINDLED), true);
+		scene.idle(15);
+
+		scene.overlay().showText(60)
+				.attachKeyFrame()
+				.text("The Refractory Electrolysis Basin can withstand a higher maximum temperature")
+				.pointAt(util.vector().blockSurface(RBasin, Direction.WEST))
+				.placeNearTarget();
+		scene.idle(70);
 
 		scene.idle(60);
 		scene.markAsFinished();
