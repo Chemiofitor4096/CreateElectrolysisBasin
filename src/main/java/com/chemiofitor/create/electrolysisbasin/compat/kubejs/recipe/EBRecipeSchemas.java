@@ -8,9 +8,11 @@ import com.simibubi.create.content.processing.recipe.ProcessingOutput;
 import com.mojang.datafixers.util.Either;
 
 import net.minecraft.world.item.crafting.Ingredient;
+import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
 import dev.latvian.mods.kubejs.recipe.RecipeKey;
+import dev.latvian.mods.kubejs.recipe.component.FluidStackComponent;
 import dev.latvian.mods.kubejs.recipe.component.IngredientComponent;
 import dev.latvian.mods.kubejs.recipe.component.NumberComponent;
 import dev.latvian.mods.kubejs.recipe.component.RecipeComponent;
@@ -46,6 +48,13 @@ public final class EBRecipeSchemas {
 		.inputKey("ingredients")
 		.optional(List.of())
 		.alwaysWrite();
+
+	private static final RecipeKey<List<FluidStack>> FLUID_RESULTS =
+		FluidStackComponent.FLUID_STACK.instance().asList()
+			.withBounds(IntBounds.OPTIONAL)
+			.outputKey("fluid_results")
+			.optional(List.of())
+			.functionNames("fluidResults");
 
 	private static final RecipeKey<List<GasStack>> GAS_RESULTS = EBRecipeComponents.GAS_OUTPUT.instance().asList()
 		.withBounds(IntBounds.OPTIONAL)
@@ -83,7 +92,7 @@ public final class EBRecipeSchemas {
 
 	public static void register(RecipeSchemaRegistry registry) {
 		registry.register(ElectrolysisRecipeType.ID, new RecipeSchema(
-			INPUTS, GAS_RESULTS, VOLTAGE, RESISTANCE, CHARGE, MIN_TEMPERATURE, RESULTS, GAS_INPUTS)
+			INPUTS, GAS_RESULTS, VOLTAGE, RESISTANCE, CHARGE, MIN_TEMPERATURE, RESULTS, FLUID_RESULTS, GAS_INPUTS)
 			.constructor(INPUTS, GAS_RESULTS, VOLTAGE, RESISTANCE, CHARGE));
 	}
 }

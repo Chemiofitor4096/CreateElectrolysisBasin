@@ -26,6 +26,8 @@ ServerEvents.recipes(event => {
         8.0,
         4.5,
         96.5
-    ).results([Item.of('minecraft:copper_ingot', 2)]).gasInputs([])
+    ).results([Item.of('minecraft:copper_ingot', 2)])
+        .fluidResults([Fluid.of('minecraft:water', 100)])   // 流体产物
+        .gasInputs([])
         .id('electrolysisbasin:kubejs_copper')
 })

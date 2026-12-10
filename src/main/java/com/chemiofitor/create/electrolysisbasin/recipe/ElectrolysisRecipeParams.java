@@ -1,5 +1,7 @@
 package com.chemiofitor.create.electrolysisbasin.recipe;
 
+import java.util.List;
+import java.util.Optional;
 import java.util.function.Function;
 
 import com.mojang.serialization.Codec;
@@ -9,6 +11,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.neoforged.neoforge.fluids.FluidStack;
 import net.ty.createcraftedbeginning.recipe.gas.processing.GasProcessingRecipeParams;
 
 /**
@@ -24,12 +27,17 @@ public class ElectrolysisRecipeParams extends GasProcessingRecipeParams {
 			Codec.DOUBLE.optionalFieldOf("voltage", 6.0).forGetter(ElectrolysisRecipeParams::voltage),
 			Codec.DOUBLE.optionalFieldOf("resistance", 3.0).forGetter(ElectrolysisRecipeParams::resistance),
 			Codec.DOUBLE.optionalFieldOf("charge", 48.25).forGetter(ElectrolysisRecipeParams::charge),
-			Codec.DOUBLE.optionalFieldOf("min_temperature", 0.0).forGetter(ElectrolysisRecipeParams::minTemperature)
-	).apply(instance, (params, voltage, resistance, charge, minTemperature) -> {
+			Codec.DOUBLE.optionalFieldOf("min_temperature", 0.0).forGetter(ElectrolysisRecipeParams::minTemperature),
+			// 只读字段：把流体产物单独写在一个键里，解码时并入 results（Create 6 把物品和流体放在同一个数组里）。
+			// 编码时返回空 Optional，避免内容和 results 重复。
+			FluidStack.CODEC.listOf().optionalFieldOf("fluid_results")
+				.forGetter(params -> Optional.<List<FluidStack>>empty())
+	).apply(instance, (params, voltage, resistance, charge, minTemperature, fluidResults) -> {
 		params.voltage = voltage;
 		params.resistance = resistance;
 		params.charge = charge;
 		params.minTemperature = minTemperature;
+		fluidResults.ifPresent(params.fluidResults::addAll);
 		return params;
 	}));
 

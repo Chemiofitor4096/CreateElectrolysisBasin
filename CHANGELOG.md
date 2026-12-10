@@ -3,17 +3,29 @@
 所有值得记录的改动都会写在这里。格式参考 [Keep a Changelog](https://keepachangelog.com/)，版本号遵循语义化版本。
 All notable changes are documented here. Format follows Keep a Changelog; versions use semantic versioning.
 
-## [Unreleased]
+## [0.3.2] — 2026-12-10
 
 ### 中文
 
-- **JEI 布局**：输入改成两列向上排列，多个原料不会再顶到配方面板外面（之前第 4 个输入会画在负坐标被裁掉）；流体产物按 `OUTPUT` 角色单独建槽，不再借用输入槽的辅助方法。
-- **文档**：明确流体产物要写进 `results`（`{"id": ..., "amount": ...}`），`fluid_results` 不会被读取。
+#### 修复
+
+- **JEI 布局**：输入改成两列向上排列，多个原料不会再顶到配方面板外面（之前第 4 个输入会画在负坐标被裁掉，看起来像"只有气体输出"）；流体产物改成独立的 `OUTPUT` 槽。
+- **JEI 数据**：流体产物会被正确解析。之前按 `fluid_results` 写的配方会被静默忽略——Create 6 把物品和流体都放在 `results` 里。
+
+#### 新增
+
+- **KubeJS**：新增 `fluid_results` 配方键，脚本里可用 `.fluidResults([Fluid.of('minecraft:water', 50)])` 追加流体产物；JSON 里 `fluid_results` 和 `results` 两种写法都支持，解码时合并、编码时只写 `results`。
 
 ### English
 
-- **JEI layout**: inputs now wrap into two columns so recipes with several ingredients no longer push slots above the panel (the fourth input used to render at a negative Y and get clipped); fluid results get a proper `OUTPUT` slot instead of reusing the input helper.
-- **Docs**: fluid results must be written into `results` as `{"id": ..., "amount": ...}`; `fluid_results` is not read.
+#### Fixed
+
+- **JEI layout**: inputs wrap into two columns so recipes with several ingredients no longer push slots above the panel (the fourth input used to render at a negative Y and get clipped, which looked like "only gas output"); fluid results now get a proper `OUTPUT` slot.
+- **JEI data**: fluid results are parsed correctly. Recipes written with `fluid_results` used to be silently ignored, because Create 6 stores items and fluids together in `results`.
+
+#### Added
+
+- **KubeJS**: new `fluid_results` recipe key — `.fluidResults([Fluid.of('minecraft:water', 50)])` appends fluid outputs. Both `fluid_results` and inline fluid entries in `results` work in JSON; they are merged on decode and only `results` is written back.
 
 ## [0.3.1] — 2026-12-10
 

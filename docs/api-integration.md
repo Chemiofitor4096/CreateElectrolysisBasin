@@ -16,6 +16,9 @@
     { "id": "minecraft:copper_ingot", "count": 1, "chance": 1.0 },
     { "id": "minecraft:water", "amount": 100 }
   ],
+  "fluid_results": [
+    { "id": "minecraft:water", "amount": 50 }
+  ],
   "gas_ingredients": [
     { "ingredient": { "gas": "createcraftedbeginning:steam" }, "amount": 100 }
   ],
@@ -37,6 +40,7 @@
 | --- | --- | --- | --- | --- |
 | `ingredients` | 列表 | 否 | `[]` | 物品 **或** 流体原料，可混合。物品写成 `{"item": "..."}` / `{"tag": "..."}`；流体写成 `{"type": "neoforge:single", "fluid": "...", "amount": n}` |
 | `results` | 列表 | 否 | `[]` | 产物，物品与流体**写在同一个数组里**：物品用 `{"id": "...", "count": n, "chance": c}`（`count` 1–99、`chance` 0–1），流体用 `{"id": "...", "amount": n}`（带 `amount` 的条目会被识别为流体） |
+| `fluid_results` | 列表 | 否 | `[]` | 流体产物的另一种写法，等价于在 `results` 里写 `{"id": "...", "amount": n}`；解码时并入 `results` |
 | `gas_ingredients` | 列表 | 否 | `[]` | 气体原料：`{"ingredient": {"gas": "<gas id>"}, "amount": n}`，气体来自机巧新生的气体注册表 |
 | `gas_results` | 列表 | 否 | `[]` | 气体产物：`{"id": "<gas id>", "amount": n}` |
 | `voltage` | double | 否 | `6.0` | 分解电压 E0（V），槽电压低于它不导电 |
@@ -82,7 +86,7 @@ ServerEvents.recipes(event => {
 ```
 
 - 气体用机巧新生的 `CCBGas.of(id, amount)`；本模组也注册了一个等价别名 `EBGas`，行为相同；
-- `.results([...])` 追加物品产物，`.gasInputs([...])` 追加气体原料，`.minTemperature(x)` 设置最低温度；
+- `.results([...])` 追加物品产物，`.fluidResults([Fluid.of(...)])` 追加流体产物，`.gasInputs([...])` 追加气体原料，`.minTemperature(x)` 设置最低温度；
 - 完整示例见 [kubejs-example.js](kubejs-example.js)。
 
 ## 6. 兼容性声明
