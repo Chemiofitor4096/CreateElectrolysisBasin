@@ -3,7 +3,7 @@
 所有值得记录的改动都会写在这里。格式参考 [Keep a Changelog](https://keepachangelog.com/)，版本号遵循语义化版本。
 All notable changes are documented here. Format follows Keep a Changelog; versions use semantic versioning.
 
-## [Unreleased]
+## [0.3.1] — 2026-12-10
 
 ### 中文
 
