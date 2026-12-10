@@ -18,6 +18,7 @@ public final class EBConfig {
 	public static final ModConfigSpec.DoubleValue BLAZE_KINDLED_WATTS;
 	public static final ModConfigSpec.DoubleValue BLAZE_SEETHING_WATTS;
 	public static final ModConfigSpec.BooleanValue CONTINUOUS_OUTPUT;
+	public static final ModConfigSpec.DoubleValue COOLING_SOURCE_WATTS;
 
 	public static final MachineSettings STANDARD;
 	public static final MachineSettings REFRACTORY;
@@ -41,6 +42,10 @@ public final class EBConfig {
 		CONTINUOUS_OUTPUT = builder
 			.comment("Produce continuously every tick instead of in whole batches.")
 			.define("continuousOutput", true);
+		COOLING_SOURCE_WATTS = builder
+			.comment("Watts removed by a cooling source directly under the basin (a chilled Breeze Cooler).",
+				"Applied as negative power; the basin never cools below ambient.")
+			.defineInRange("coolingSourceWatts", 120.0, 0.0, 10000.0);
 		builder.pop();
 
 		STANDARD = machine(builder, "electrolysis_basin", 250.0, 3.0, 0.55);

@@ -7,6 +7,7 @@
   "electrolysisbasin.gui.cell.voltage": "Voltage %s V",
   "electrolysisbasin.gui.cold": "Too cold: needs %s °C",
   "electrolysisbasin.gui.contents": "Contents:",
+  "electrolysisbasin.gui.cooling": "Cooling",
   "electrolysisbasin.gui.header": "Electrolysis Basin",
   "electrolysisbasin.gui.no_recipe": "No matching electrolyte",
   "electrolysisbasin.gui.venting": "Gas venting",

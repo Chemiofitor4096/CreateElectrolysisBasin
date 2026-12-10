@@ -53,6 +53,8 @@ import net.ty.createcraftedbeginning.gas.release.GasReleaseRequest;
 import net.ty.createcraftedbeginning.gas.release.GasReleaseService;
 import net.ty.createcraftedbeginning.gas.storage.handler.CombinedGasStorageHandler;
 import net.ty.createcraftedbeginning.gas.visual.GasUnitFormat;
+import net.ty.createcraftedbeginning.content.breezes.breezecooler.BreezeCoolerBlock;
+import net.ty.createcraftedbeginning.content.breezes.breezecooler.BreezeCoolerBlockEntity;
 import net.ty.createcraftedbeginning.recipe.gas.ingredient.SizedGasIngredient;
 
 import org.patryk3211.powergrid.electricity.base.ElectricBlockEntity;
@@ -112,6 +114,7 @@ public class ElectrolysisBasinBlockEntity extends ElectricBlockEntity implements
 	private double displayRecipeCharge;
 	private float displayRecipeMinTemperature;
 	private boolean displayCold;
+	private boolean displayCooling;
 
 	public ElectrolysisBasinBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
 		super(type, pos, state);
@@ -202,6 +205,8 @@ public class ElectrolysisBasinBlockEntity extends ElectricBlockEntity implements
 
 		// 盆下方的烈焰人燃烧室：直接往热学系统注入功率
 		applyExternalHeat();
+		// 正下方的冷源（旋风人冷却器）按负功率降温
+		applyCooling();
 
 		if (--recipeCooldown <= 0) {
 			recipeCooldown = 10;
@@ -232,6 +237,30 @@ public class ElectrolysisBasinBlockEntity extends ElectricBlockEntity implements
 			flushVent();
 			sendData();
 		}
+	}
+
+	/**
+	 * 正下方的冷源：旋风人冷却器处于 CHILLED 时，按配置的瓦数作为负功率注入热学。
+	 * 温度不会降到环境温度以下。
+	 */
+	private void applyCooling() {
+		if (thermalBehaviour == null || level == null) {
+			displayCooling = false;
+			return;
+		}
+		if (thermalBehaviour.getTemperature() <= ThermalBehaviour.STANDARD_TEMPERATURE
+			|| !(level.getBlockEntity(worldPosition.below()) instanceof BreezeCoolerBlockEntity cooler)
+			|| cooler.getFrostLevel() != BreezeCoolerBlock.FrostLevel.CHILLED) {
+			displayCooling = false;
+			return;
+		}
+		double watts = EBConfig.COOLING_SOURCE_WATTS.get();
+		if (watts <= 0) {
+			displayCooling = false;
+			return;
+		}
+		thermalBehaviour.applyTickPower(-watts);
+		displayCooling = true;
 	}
 
 	/** 盆下方烈焰人燃烧室的加热功率，按配置折算成瓦特注入热学。 */
@@ -905,6 +934,7 @@ public class ElectrolysisBasinBlockEntity extends ElectricBlockEntity implements
 		displayRecipeCharge = compound.getDouble("RecipeCharge");
 		displayRecipeMinTemperature = compound.getFloat("RecipeMinTemperature");
 		displayCold = compound.getBoolean("Cold");
+		displayCooling = compound.getBoolean("Cooling");
 	}
 
 	@Override
@@ -925,6 +955,7 @@ public class ElectrolysisBasinBlockEntity extends ElectricBlockEntity implements
 		compound.putDouble("RecipeCharge", displayRecipeCharge);
 		compound.putFloat("RecipeMinTemperature", displayRecipeMinTemperature);
 		compound.putBoolean("Cold", displayCold);
+		compound.putBoolean("Cooling", displayCooling);
 	}
 
 	@Override
@@ -965,6 +996,10 @@ public class ElectrolysisBasinBlockEntity extends ElectricBlockEntity implements
 		if (displayHasRecipe && displayCold)
 			EBLang.translate("gui.cold", fmt(displayRecipeMinTemperature))
 				.style(ChatFormatting.GOLD)
+				.forGoggles(tooltip, 1);
+		if (displayCooling)
+			EBLang.translate("gui.cooling")
+				.style(ChatFormatting.AQUA)
 				.forGoggles(tooltip, 1);
 
 		// 电解槽参数：分组标题 + 两行数值

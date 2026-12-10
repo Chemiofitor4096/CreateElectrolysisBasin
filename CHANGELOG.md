@@ -3,6 +3,16 @@
 所有值得记录的改动都会写在这里。格式参考 [Keep a Changelog](https://keepachangelog.com/)，版本号遵循语义化版本。
 All notable changes are documented here. Format follows Keep a Changelog; versions use semantic versioning.
 
+## [Unreleased]
+
+### 中文
+
+- **冷却兼容**：盆正下方放一台处于 CHILLED 状态的旋风人冷却器（机巧新生）时，会按 `[heat] coolingSourceWatts`（默认 120 W）注入负功率降温；温度不会低于环境温度。护目镜显示「冷却中」。
+
+### English
+
+- **Cooling compatibility**: a chilled Breeze Cooler from Create Crafted Beginning placed directly under the basin injects negative power (configurable via `[heat] coolingSourceWatts`, default 120 W); the basin never cools below ambient. Goggles show "Cooling".
+
 ## [0.3.0] — 2026-12-10
 
 走向"最终形态"的一版：机器本身定型，具体工艺内容交给配套模组。

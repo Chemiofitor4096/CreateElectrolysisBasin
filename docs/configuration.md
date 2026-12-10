@@ -22,6 +22,7 @@
 | `blazeBurnerKindledWatts` | `50.0` | 盆下方烈焰人燃烧室处于 KINDLED 时注入的功率（W） |
 | `blazeBurnerSeethingWatts` | `120.0` | SEETHING 时注入的功率（W） |
 | `continuousOutput` | `true` | `true` 每 tick 连续产出；`false` 退回整批产出（攒满 charge 才出一批） |
+| `coolingSourceWatts` | `120.0` | 正下方冷源（旋风人冷却器处于 CHILLED）注入的**负功率**（W）；温度不会低于环境温度 |
 
 ### `[electrolysis_basin]` / `[refractory_electrolysis_basin]`
 
@@ -76,6 +77,16 @@ outputScale = 2.0             # 等价于把 charge 减半
 [heat]
 continuousOutput = false
 ```
+
+**用冷却器压住温度**
+```toml
+[heat]
+coolingSourceWatts = 120.0    # 盆正下方放一台 CHILLED 的旋风人冷却器即可
+```
+冷却按负功率处理，参与同一个热学公式，所以：
+- 标准盆 93 W 电功率 + 120 W 冷却 → 净功率为负，温度会落到环境温度并停在那里；
+- 耐热盆在 150 W 时可以用 60 W 冷却把平衡温度从 ~520 °C 压到 ~320 °C；
+- 冷却只在温度高于环境温度时生效，不会把机器冻到环境温度以下。
 
 **只靠外热预热、不用大电流**
 ```toml
