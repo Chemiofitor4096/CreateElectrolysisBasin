@@ -100,6 +100,8 @@ ServerEvents.recipes(event => {
 ## 文档
 
 - [当前架构](docs/architecture.md) —— 分层、数据流、状态与扩展点。
+- [配方接入 / API 声明](docs/api-integration.md) —— 配方 JSON 字段、匹配规则、KubeJS 写法。
+- [配置使用指南](docs/configuration.md) —— 热学与产量参数的调整方法与公式。 —— 分层、数据流、状态与扩展点。
 - [电解工作盆设计稿](docs/electrolysis-basin-design.md) —— 方块形态、电学模型（分解电压 + 槽电阻的非线性元件）、配方格式、数值与实现计划。
 - [商店页文案](docs/store-listing.md) —— CurseForge / Modrinth 用的 Summary 与 Description（中英）。
 - [KubeJS 配方示例](docs/kubejs-example.js)
