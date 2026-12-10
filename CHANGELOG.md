@@ -3,6 +3,18 @@
 所有值得记录的改动都会写在这里。格式参考 [Keep a Changelog](https://keepachangelog.com/)，版本号遵循语义化版本。
 All notable changes are documented here. Format follows Keep a Changelog; versions use semantic versioning.
 
+## [Unreleased]
+
+### 中文
+
+- **JEI 布局**：输入改成两列向上排列，多个原料不会再顶到配方面板外面（之前第 4 个输入会画在负坐标被裁掉）；流体产物按 `OUTPUT` 角色单独建槽，不再借用输入槽的辅助方法。
+- **文档**：明确流体产物要写进 `results`（`{"id": ..., "amount": ...}`），`fluid_results` 不会被读取。
+
+### English
+
+- **JEI layout**: inputs now wrap into two columns so recipes with several ingredients no longer push slots above the panel (the fourth input used to render at a negative Y and get clipped); fluid results get a proper `OUTPUT` slot instead of reusing the input helper.
+- **Docs**: fluid results must be written into `results` as `{"id": ..., "amount": ...}`; `fluid_results` is not read.
+
 ## [0.3.1] — 2026-12-10
 
 ### 中文

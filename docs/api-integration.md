@@ -13,9 +13,7 @@
     { "item": "minecraft:raw_copper" }
   ],
   "results": [
-    { "id": "minecraft:copper_ingot", "count": 1, "chance": 1.0 }
-  ],
-  "fluid_results": [
+    { "id": "minecraft:copper_ingot", "count": 1, "chance": 1.0 },
     { "id": "minecraft:water", "amount": 100 }
   ],
   "gas_ingredients": [
@@ -38,8 +36,7 @@
 | 字段 | 类型 | 必填 | 默认 | 说明 |
 | --- | --- | --- | --- | --- |
 | `ingredients` | 列表 | 否 | `[]` | 物品 **或** 流体原料，可混合。物品写成 `{"item": "..."}` / `{"tag": "..."}`；流体写成 `{"type": "neoforge:single", "fluid": "...", "amount": n}` |
-| `results` | 列表 | 否 | `[]` | 物品产物，Create 的 `ProcessingOutput` 格式：`{"id": "...", "count": n, "chance": c}`，`count` 1–99、`chance` 0–1 |
-| `fluid_results` | 列表 | 否 | `[]` | 流体产物：`{"id": "...", "amount": n}` |
+| `results` | 列表 | 否 | `[]` | 产物，物品与流体**写在同一个数组里**：物品用 `{"id": "...", "count": n, "chance": c}`（`count` 1–99、`chance` 0–1），流体用 `{"id": "...", "amount": n}`（带 `amount` 的条目会被识别为流体） |
 | `gas_ingredients` | 列表 | 否 | `[]` | 气体原料：`{"ingredient": {"gas": "<gas id>"}, "amount": n}`，气体来自机巧新生的气体注册表 |
 | `gas_results` | 列表 | 否 | `[]` | 气体产物：`{"id": "<gas id>", "amount": n}` |
 | `voltage` | double | 否 | `6.0` | 分解电压 E0（V），槽电压低于它不导电 |

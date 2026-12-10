@@ -14,6 +14,7 @@ import mezz.jei.api.registration.IRecipeRegistration;
 
 import net.minecraft.resources.ResourceLocation;
 
+
 @JeiPlugin
 public class EBJEI implements IModPlugin {
 	private static final ResourceLocation UID =

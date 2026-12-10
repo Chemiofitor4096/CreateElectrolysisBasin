@@ -20,6 +20,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.item.crafting.Ingredient;
 
+import mezz.jei.api.neoforge.NeoForgeTypes;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
@@ -36,6 +37,7 @@ import net.ty.createcraftedbeginning.recipe.gas.ingredient.SizedGasIngredient;
  * 所以渲染直接复用它的 GasStackRenderer。
  */
 public class ElectrolysisCategory extends CreateRecipeCategory<ElectrolysisRecipe> {
+	/** 输入两列（27、8），输出两列（131、150），每列向上排列，最多三行。 */
 	private static final int INPUT_X = 27;
 	private static final int OUTPUT_X = 131;
 	private static final int ROW_Y = 51;
@@ -50,17 +52,17 @@ public class ElectrolysisCategory extends CreateRecipeCategory<ElectrolysisRecip
 	public void setRecipe(IRecipeLayoutBuilder builder, ElectrolysisRecipe recipe, IFocusGroup focuses) {
 		int in = 0;
 		for (SizedFluidIngredient fluid : recipe.getFluidIngredients()) {
-			addFluidSlot(builder, INPUT_X, ROW_Y - 19 * in, fluid);
+			addFluidSlot(builder, inputX(in), inputY(in), fluid);
 			in++;
 		}
 		for (Ingredient item : recipe.getIngredients()) {
-			builder.addSlot(RecipeIngredientRole.INPUT, INPUT_X, ROW_Y - 19 * in)
+			builder.addSlot(RecipeIngredientRole.INPUT, inputX(in), inputY(in))
 				.setBackground(getRenderedSlot(), -1, -1)
 				.addIngredients(item);
 			in++;
 		}
 		for (SizedGasIngredient gas : recipe.getGasIngredients()) {
-			builder.addSlot(RecipeIngredientRole.INPUT, INPUT_X, ROW_Y - 19 * in)
+			builder.addSlot(RecipeIngredientRole.INPUT, inputX(in), inputY(in))
 				.setBackground(getRenderedSlot(), -1, -1)
 				.addIngredients(CCBJEIPlugin.GAS_STACK, Arrays.asList(gas.getGases()))
 				.addRichTooltipCallback((view, tooltip) -> tooltip.add(Component.literal(
@@ -78,7 +80,10 @@ public class ElectrolysisCategory extends CreateRecipeCategory<ElectrolysisRecip
 			out++;
 		}
 		for (FluidStack fluid : recipe.getFluidResults()) {
-			addFluidSlot(builder, outputX(out), outputY(out), fluid);
+			builder.addSlot(RecipeIngredientRole.OUTPUT, outputX(out), outputY(out))
+				.setBackground(getRenderedSlot(), -1, -1)
+				.addIngredient(NeoForgeTypes.FLUID_STACK, fluid)
+				.setFluidRenderer(Math.max(fluid.getAmount(), 1), false, 16, 16);
 			out++;
 		}
 		for (GasStack gas : recipe.getGasResults()) {
@@ -112,6 +117,15 @@ public class ElectrolysisCategory extends CreateRecipeCategory<ElectrolysisRecip
 					.withStyle(Style.EMPTY.withColor(0xFF5555)));
 		var font = Minecraft.getInstance().font;
 		graphics.drawString(font, info, (getWidth() - font.width(info)) / 2, 84, 0x8B8B8B, false);
+	}
+
+	/** 输入从右往左排两列：27、8，行向上。 */
+	private static int inputX(int index) {
+		return INPUT_X - 19 * (index % 2);
+	}
+
+	private static int inputY(int index) {
+		return ROW_Y - 19 * (index / 2);
 	}
 
 	private static int outputX(int index) {
