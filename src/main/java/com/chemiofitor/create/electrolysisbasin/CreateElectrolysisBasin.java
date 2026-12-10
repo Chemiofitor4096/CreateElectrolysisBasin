@@ -34,6 +34,14 @@ public final class CreateElectrolysisBasin {
 		// 气体注册表是机巧新生的 createcraftedbeginning:gas，必须用它自己的 DeferredRegister
 		EBGases.GASES.register(modEventBus);
 
+		// 和交错电网一样：方块实现 IHaveElectricProperties，物品 tooltip 由这里挂上
+		REGISTRATE.setTooltipModifierFactory(item -> {
+			if (item instanceof net.minecraft.world.item.BlockItem blockItem
+				&& blockItem.getBlock() instanceof org.patryk3211.powergrid.electricity.info.IHaveElectricProperties properties)
+				return new com.chemiofitor.create.electrolysisbasin.content.basin.ElectrolysisBasinTooltip(properties);
+			return com.simibubi.create.foundation.item.TooltipModifier.EMPTY;
+		});
+
 		EBBlocks.register();
 		EBBlockEntities.register();
 		ElectrolysisRecipeType.register(modEventBus);

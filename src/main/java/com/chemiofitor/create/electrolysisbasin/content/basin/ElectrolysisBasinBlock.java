@@ -1,11 +1,16 @@
 package com.chemiofitor.create.electrolysisbasin.content.basin;
 
+import com.chemiofitor.create.electrolysisbasin.EBConfig;
 import com.chemiofitor.create.electrolysisbasin.index.EBBlockEntities;
 import com.simibubi.create.AllShapes;
 import com.simibubi.create.foundation.block.IBE;
 import com.simibubi.create.foundation.fluid.FluidHelper;
 
+import java.util.List;
+
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
@@ -28,7 +33,10 @@ import net.neoforged.neoforge.items.ItemHandlerHelper;
 import org.patryk3211.powergrid.electricity.base.HorizontalElectricBlock;
 import org.patryk3211.powergrid.electricity.base.IDecoratedTerminal;
 import org.patryk3211.powergrid.electricity.base.TerminalBoundingBox;
+import org.patryk3211.powergrid.electricity.base.ThermalBehaviour;
 import org.patryk3211.powergrid.electricity.deviceconnector.IAcceptConnector;
+import org.patryk3211.powergrid.electricity.info.IHaveElectricProperties;
+import org.patryk3211.powergrid.electricity.info.Power;
 
 /**
  * 电解工作盆。
@@ -38,7 +46,7 @@ import org.patryk3211.powergrid.electricity.deviceconnector.IAcceptConnector;
  * 接线器的两端子会桥接到本方块实体的两个电路节点。
  */
 public class ElectrolysisBasinBlock extends HorizontalElectricBlock
-		implements IBE<ElectrolysisBasinBlockEntity>, IAcceptConnector {
+		implements IBE<ElectrolysisBasinBlockEntity>, IAcceptConnector, IHaveElectricProperties {
 
 	/**
 	 * 模型里两个 Pin 的位置（Blockbench 坐标，y 向上）：
@@ -66,6 +74,37 @@ public class ElectrolysisBasinBlock extends HorizontalElectricBlock
 
 	public BasinTier tier() {
 		return tier;
+	}
+
+	/**
+	 * 物品 tooltip 的属性段（按住 Shift 展开）。格式和交错电网的方块一致：
+	 * 标签一行、数值一行，数值缩进一个空格。
+	 */
+	@Override
+	public void appendProperties(ItemStack stack, Player player, List<Component> tooltip) {
+		float overheat = tier.defaultOverheat();
+		float dissipation = tier.defaultDissipation();
+		if (EBConfig.SPEC.isLoaded()) {
+			overheat = tier.settings().overheatTemperature().get().floatValue();
+			dissipation = tier.settings().dissipationFactor().get().floatValue();
+		}
+
+		// 过热点
+		tooltip.add(Component.translatable("electrolysisbasin.tooltip.overheat").withStyle(ChatFormatting.GRAY));
+		tooltip.add(Component.literal(" " + String.format("%.0f", overheat) + " \u00b0C")
+			.withStyle(ChatFormatting.RED));
+
+		// 过热前能承受的最大电功率（和 ThermalBehaviour 的平衡公式一致）
+		float maxPower = (overheat - ThermalBehaviour.STANDARD_TEMPERATURE) * dissipation;
+		Power.max(maxPower, player, tooltip);
+
+		// 储罐容量
+		tooltip.add(Component.translatable("electrolysisbasin.tooltip.fluid_capacity").withStyle(ChatFormatting.GRAY));
+		tooltip.add(Component.literal(" " + (tier.fluidTankCapacity() * 2) + " mB")
+			.withStyle(ChatFormatting.DARK_AQUA));
+		tooltip.add(Component.translatable("electrolysisbasin.tooltip.gas_capacity").withStyle(ChatFormatting.GRAY));
+		tooltip.add(Component.literal(" " + (tier.gasTankVolume() * 3) + " L")
+			.withStyle(ChatFormatting.DARK_AQUA));
 	}
 
 	@Override

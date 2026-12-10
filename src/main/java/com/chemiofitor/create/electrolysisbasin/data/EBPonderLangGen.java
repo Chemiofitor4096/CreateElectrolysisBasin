@@ -38,6 +38,9 @@ public class EBPonderLangGen extends LanguageProvider {
 		add("electrolysisbasin.gui.cell.voltage", "Voltage %s V");
 		add("electrolysisbasin.gui.cell.resistance", "Resistance %s \u03a9");
 		add("electrolysisbasin.gui.cold", "Too cold: needs %s °C");
+		add("electrolysisbasin.tooltip.overheat", "Overheat temperature:");
+		add("electrolysisbasin.tooltip.fluid_capacity", "Fluid capacity:");
+		add("electrolysisbasin.tooltip.gas_capacity", "Gas capacity:");
 
 		add("electrolysisbasin.jei.cell", "Cell voltage %s V  resistance %s \u03a9");
 

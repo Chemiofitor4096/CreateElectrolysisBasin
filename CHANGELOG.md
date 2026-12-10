@@ -3,6 +3,16 @@
 所有值得记录的改动都会写在这里。格式参考 [Keep a Changelog](https://keepachangelog.com/)，版本号遵循语义化版本。
 All notable changes are documented here. Format follows Keep a Changelog; versions use semantic versioning.
 
+## [Unreleased]
+
+### 中文
+
+- **物品 tooltip**：按住 Shift 展开机器属性——过热点、过热前最大功率、液体与气体容量；格式与交错电网的方块一致（「按住 Shift 查看属性」由 Power Grid 的 tooltip 框架提供）。
+
+### English
+
+- **Item tooltip**: hold Shift to expand machine properties — overheat temperature, maximum safe power and fluid/gas capacity, formatted like Power Grid's own blocks ("Hold [Shift] for Properties" comes from Power Grid's tooltip framework).
+
 ## [0.2.0] — 2026-12-06
 
 机器本身的第二个大版本：两台不同工况的机器、连续产出、温度系统、KubeJS 与 JEI 的完善。
