@@ -28,13 +28,13 @@
 
 - `I²R` 自热是主要升温手段——加大电流才能上高温；
 - 盆下方的烈焰人燃烧室可额外注入功率（可配置）；
-- 每台机器有自己的过热点，持续超过就会爆炸：标准盆 250 °C，耐热盆 800 °C。
+- 每台机器有自己的过热点，持续超过就会爆炸：标准盆 250 °C，耐热盆 800 °C；耐热盆的热质量更大，升温更慢。
 
 #### 气体
 
 产物走机巧新生（Create Crafted Beginning）的气体系统：
 
-- 标准盆输出 3×1000 L 气罐，耐热盆 3×2000 L，压力上限均为 1 atm；
+- 两台机器都是 3×1000 L 气罐（2×1000 mB 储液），压力上限 1 atm；
 - 盆口敞着时气体直接逸散到空气，罐里的存量也会持续排空；
 - 盖上任意满碰撞箱方块，或放置 `electrolysisbasin:gas_seals` 标签里的方块（气密泵、气密管道等）即可封口收集。
 
@@ -85,13 +85,13 @@ Recipes can require a minimum temperature. Below it the basin still conducts and
 
 - `I²R` self-heating is the main heat source — push more current to reach higher temperatures;
 - a blaze burner placed underneath injects extra power (configurable);
-- each machine has its own overheat temperature and explodes when it stays above it: 250 °C for the standard basin, 800 °C for the refractory one.
+- each machine has its own overheat temperature and explodes when it stays above it: 250 °C for the standard basin, 800 °C for the refractory one, which has more thermal mass and heats up more slowly.
 
 #### Gases
 
 Products use [Create Crafted Beginning](https://www.curseforge.com/minecraft/mc-mods/create-crafted-beginning)'s gas system.
 
-- 3×1000 L output tanks on the standard basin, 3×2000 L on the refractory one, capped at 1 atm;
+- both machines use 3×1000 L gas tanks (and 2×1000 mB of fluid), capped at 1 atm;
 - with the basin open to the sky, produced gas vents to the atmosphere (with CCB's release feedback) and stored gas drains as well;
 - cover the opening with any full-collision block, or place a block from the `electrolysisbasin:gas_seals` tag (airtight pumps, pipes, …) to seal it and collect gas.
 

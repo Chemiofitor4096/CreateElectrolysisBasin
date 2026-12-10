@@ -44,7 +44,7 @@ public final class EBConfig {
 		builder.pop();
 
 		STANDARD = machine(builder, "electrolysis_basin", 250.0, 3.0, 0.55);
-		REFRACTORY = machine(builder, "refractory_electrolysis_basin", 800.0, 6.0, 0.30);
+		REFRACTORY = machine(builder, "refractory_electrolysis_basin", 800.0, 10.0, 0.30);
 
 		SPEC = builder.build();
 	}

@@ -7,10 +7,12 @@ All notable changes are documented here. Format follows Keep a Changelog; versio
 
 ### 中文
 
+- **耐热盆调整**：储罐容量与标准盆一致（2×1000 mB / 3×1000 L），热质量从 6 提高到 10，升温明显更慢。
 - **物品 tooltip**：按住 Shift 展开机器属性——过热点、过热前最大功率、液体与气体容量；格式与交错电网的方块一致（「按住 Shift 查看属性」由 Power Grid 的 tooltip 框架提供）。
 
 ### English
 
+- **Refractory basin tuning**: same tank capacity as the standard basin (2×1000 mB / 3×1000 L), thermal mass raised from 6 to 10 so it heats up noticeably slower.
 - **Item tooltip**: hold Shift to expand machine properties — overheat temperature, maximum safe power and fluid/gas capacity, formatted like Power Grid's own blocks ("Hold [Shift] for Properties" comes from Power Grid's tooltip framework).
 
 ## [0.2.0] — 2026-12-06
