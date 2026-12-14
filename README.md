@@ -99,23 +99,21 @@ ServerEvents.recipes(event => {
 
 ## 发布（GitHub Actions）
 
-.github/workflows/publish.yml 会在推送 * tag（或手动触发）时构建并上传到 CurseForge、Modrinth 和 GitHub Release，用的是 [mc-publish](https://github.com/Kir-Antipov/mc-publish)。
+.github/workflows/publish.yml 在推送 * tag（或手动触发）时构建并上传到 CurseForge 和 GitHub Release，用的是 [mc-publish](https://github.com/Kir-Antipov/mc-publish)。
 
-在仓库 **Settings → Secrets and variables → Actions** 里配置：
+在仓库 **Settings → Secrets and variables → Actions** 里只需要加一个 Secret：
 
-| 名称 | 类型 | 说明 |
-| --- | --- | --- |
-| CURSEFORGE_TOKEN | Secret | CurseForge API Token（[console.curseforge.com](https://console.curseforge.com/) → API Tokens） |
-| CURSEFORGE_PROJECT_ID | Variable | CurseForge 项目的数字 ID |
-| MODRINTH_TOKEN | Secret（可选） | Modrinth Token（Settings → Authorization tokens） |
-| MODRINTH_PROJECT_ID | Variable（可选） | Modrinth 项目 ID |
-| CCB_JAR_URL | Secret（可选） | 机巧新生 0.2.1 的 jar 直链，CI 会把它装进 mavenLocal |
+| 名称 | 说明 |
+| --- | --- |
+| CURSEFORGE_TOKEN | CurseForge API Token：[CurseForge 设置 → My API Tokens](https://www.curseforge.com/account/api-tokens) 生成 |
 
-注意：
+CurseForge 项目 ID 已经写在 workflow 里（1850630），不需要额外配置。
 
-- CurseForge / Modrinth 的项目要先手动创建并通过首个文件审核，CI 只负责后续版本；
-- CI 没有开发机上的 mavenLocal()，所以机巧新生需要发布到公开 Maven（推荐），或者用 CCB_JAR_URL 指向一个可下载的 jar；
-- token 只放在仓库的 Secrets 里，不要写进仓库文件或聊天记录。
+注意事项：
+
+- CurseForge 项目要先手动上传首个版本并通过审核，CI 只负责后续版本；
+- 机巧新生从 https://maven.kessokuteatime.work/releases 解析（uild.gradle 里配了该仓库），CI 不需要 mavenLocal()；
+- token 只放在仓库 Secrets 里，不要提交到仓库或写进聊天。
 
 ## 文档
 

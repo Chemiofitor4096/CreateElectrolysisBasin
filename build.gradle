@@ -63,6 +63,13 @@ repositories {
     // Create Crafted Beginning 的本地开发版发布在 ~/.m2（其工程里跑 publishToMavenLocal）
     mavenLocal()
     maven { url = 'https://maven.createmod.net' }        // Create / Ponder / Flywheel
+    maven {
+        name = 'Kessoku'
+        url = 'https://maven.kessokuteatime.work/releases'   // 机巧新生的公开制品
+        content {
+            includeGroup 'net.ty.createcraftedbeginning'
+        }
+    }
     maven { url = 'https://mvn.devos.one/snapshots' }    // Registrate
     maven { url = 'https://jitpack.io' }                // KubeJS 的 animated-gif 依赖
     maven {

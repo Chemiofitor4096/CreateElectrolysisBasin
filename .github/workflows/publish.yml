@@ -13,6 +13,7 @@ env:
   MINECRAFT_VERSION: '1.21.1'
   JAVA_VERSION: '21'
   MOD_LOADER: neoforge
+  CURSEFORGE_PROJECT_ID: '1850630'
 
 jobs:
   publish:
@@ -20,8 +21,6 @@ jobs:
 
     env:
       CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
-      MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
-      CCB_JAR_URL: ${{ secrets.CCB_JAR_URL }}
 
     steps:
       - name: Checkout
@@ -38,25 +37,6 @@ jobs:
 
       - name: Make gradlew executable
         run: chmod +x ./gradlew
-
-      # Create Crafted Beginning 在开发机上来自 mavenLocal。
-      # CI 里如果不提供 CCB_JAR_URL，就需要把 CCB 发布到公开 Maven（见 README）。
-      - name: Install Create Crafted Beginning
-        if: env.CCB_JAR_URL != ''
-        run: |
-          CCB_DIR="$HOME/.m2/repository/net/ty/createcraftedbeginning/createcraftedbeginning/0.2.1"
-          mkdir -p "$CCB_DIR"
-          curl -fsSL "$CCB_JAR_URL" -o "$CCB_DIR/createcraftedbeginning-0.2.1.jar"
-          cat > "$CCB_DIR/createcraftedbeginning-0.2.1.pom" <<'EOF'
-          <?xml version="1.0" encoding="UTF-8"?>
-          <project xmlns="http://maven.apache.org/POM/4.0.0">
-            <modelVersion>4.0.0</modelVersion>
-            <groupId>net.ty.createcraftedbeginning</groupId>
-            <artifactId>createcraftedbeginning</artifactId>
-            <version>0.2.1</version>
-            <packaging>jar</packaging>
-          </project>
-          EOF
 
       - name: Build
         run: ./gradlew build --no-daemon
@@ -78,33 +58,16 @@ jobs:
               match.group(0).strip() if match else text.strip(), encoding="utf-8")
           PY
 
+      # 需要先在仓库 Settings → Secrets and variables → Actions 里添加 CURSEFORGE_TOKEN
       - name: Publish to CurseForge and GitHub
         if: env.CURSEFORGE_TOKEN != ''
         uses: Kir-Antipov/mc-publish@v3
         with:
-          curseforge-id: ${{ vars.CURSEFORGE_PROJECT_ID }}
+          curseforge-id: ${{ env.CURSEFORGE_PROJECT_ID }}
           curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
 
           github-token: ${{ secrets.GITHUB_TOKEN }}
           github-tag: v${{ env.VERSION }}
-
-          name: ${{ env.RELEASE_NAME }}
-          version: ${{ env.VERSION }}
-          version-type: release
-          changelog-file: build/changelog.md
-
-          loaders: ${{ env.MOD_LOADER }}
-          game-versions: ${{ env.MINECRAFT_VERSION }}
-          java: ${{ env.JAVA_VERSION }}
-
-          files: build/libs/!(*-sources).jar
-
-      - name: Publish to Modrinth
-        if: env.MODRINTH_TOKEN != ''
-        uses: Kir-Antipov/mc-publish@v3
-        with:
-          modrinth-id: ${{ vars.MODRINTH_PROJECT_ID }}
-          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
 
           name: ${{ env.RELEASE_NAME }}
           version: ${{ env.VERSION }}
