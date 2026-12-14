@@ -97,6 +97,26 @@ ServerEvents.recipes(event => {
 - 气体原料：`.gasInputs([CCBGas.of('minecraft:...', 100)])`
 - 完整示例见 [docs/kubejs-example.js](docs/kubejs-example.js)
 
+## 发布（GitHub Actions）
+
+.github/workflows/publish.yml 会在推送 * tag（或手动触发）时构建并上传到 CurseForge、Modrinth 和 GitHub Release，用的是 [mc-publish](https://github.com/Kir-Antipov/mc-publish)。
+
+在仓库 **Settings → Secrets and variables → Actions** 里配置：
+
+| 名称 | 类型 | 说明 |
+| --- | --- | --- |
+| CURSEFORGE_TOKEN | Secret | CurseForge API Token（[console.curseforge.com](https://console.curseforge.com/) → API Tokens） |
+| CURSEFORGE_PROJECT_ID | Variable | CurseForge 项目的数字 ID |
+| MODRINTH_TOKEN | Secret（可选） | Modrinth Token（Settings → Authorization tokens） |
+| MODRINTH_PROJECT_ID | Variable（可选） | Modrinth 项目 ID |
+| CCB_JAR_URL | Secret（可选） | 机巧新生 0.2.1 的 jar 直链，CI 会把它装进 mavenLocal |
+
+注意：
+
+- CurseForge / Modrinth 的项目要先手动创建并通过首个文件审核，CI 只负责后续版本；
+- CI 没有开发机上的 mavenLocal()，所以机巧新生需要发布到公开 Maven（推荐），或者用 CCB_JAR_URL 指向一个可下载的 jar；
+- token 只放在仓库的 Secrets 里，不要写进仓库文件或聊天记录。
+
 ## 文档
 
 - [当前架构](docs/architecture.md) —— 分层、数据流、状态与扩展点。
