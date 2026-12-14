@@ -3,16 +3,16 @@
 所有值得记录的改动都会写在这里。格式参考 [Keep a Changelog](https://keepachangelog.com/)，版本号遵循语义化版本。
 All notable changes are documented here. Format follows Keep a Changelog; versions use semantic versioning.
 
-## [Unreleased]
+## [0.3.3] — 2026-12-14
 
 ### 中文
 
-- **合成配方**：新增标准电解工作盆与耐热电解工作盆的合成配方（铜板 / 线圈 / 安山合金 / 工作盆；耐热版用气密板 + 黑曜石围绕标准盆）。
+- **合成配方**：新增标准电解工作盆与耐热电解工作盆的合成配方（铜板 / 铜线圈 / 安山合金 / 工作盆 / 导电机壳；耐热版用气密板 + 黑曜石围绕标准盆）。
 - **依赖更新**：开发依赖升到机巧新生 0.2.1，运行时的最低版本要求改为 0.2.0（mods.toml 的 ersionRange）。
 
 ### English
 
-- **Crafting recipes**: added recipes for the standard and refractory basins (copper sheets, coil, andesite alloy and a Create basin; the refractory one wraps the standard basin in airtight sheets and obsidian).
+- **Crafting recipes**: added recipes for the standard and refractory basins (copper sheets, copper coil, andesite alloy, a Create basin and a conductive casing; the refractory one wraps the standard basin in airtight sheets and obsidian).
 - **Dependency update**: development dependency is now Create Crafted Beginning 0.2.1, and the runtime minimum is 0.2.0 (mods.toml ersionRange).
 
 ## [0.3.2] — 2026-12-10

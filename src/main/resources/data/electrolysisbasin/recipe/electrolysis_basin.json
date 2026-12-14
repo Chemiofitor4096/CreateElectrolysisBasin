@@ -4,7 +4,7 @@
   "pattern": [
     "CIC",
     "ABA",
-    "CCC"
+    "CEC"
   ],
   "key": {
     "C": {
@@ -18,6 +18,9 @@
     },
     "B": {
       "item": "create:basin"
+    },
+    "E": {
+      "item": "powergrid:conductive_casing"
     }
   },
   "result": {
