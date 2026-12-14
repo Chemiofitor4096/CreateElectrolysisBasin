@@ -45,7 +45,7 @@ side = "BOTH"
 [[dependencies.${mod_id}]]
 modId = "createcraftedbeginning"
 type = "required"
-versionRange = "[${crafted_beginning_version},)"
+versionRange = "${crafted_beginning_version_range}"
 ordering = "AFTER"
 side = "BOTH"
 

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SOS",
+    "OBO",
+    "SOS"
+  ],
+  "key": {
+    "S": {
+      "item": "createcraftedbeginning:airtight_sheet"
+    },
+    "O": {
+      "item": "minecraft:obsidian"
+    },
+    "B": {
+      "item": "electrolysisbasin:electrolysis_basin"
+    }
+  },
+  "result": {
+    "id": "electrolysisbasin:refractory_electrolysis_basin",
+    "count": 1
+  }
+}

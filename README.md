@@ -20,7 +20,7 @@
 | JEI | 19.27.0.340 |
 | Create: Power Grid（交错电网） | 0.6.2（Modrinth 文件 id `jCkPHjmP`） |
 | Architectury API | 13.0.8+neoforge |
-| Create Crafted Beginning（机巧新生） | 0.1.2（mavenLocal） |
+| Create Crafted Beginning（机巧新生） | 0.2.1（mavenLocal，运行时要求 0.2.0+） |
 
 ## 依赖说明
 

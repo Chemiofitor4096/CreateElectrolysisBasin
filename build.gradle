@@ -130,6 +130,7 @@ var generateModMetadata = tasks.register('generateModMetadata', ProcessResources
             mod_license            : mod_license,
             mod_version            : mod_version,
             crafted_beginning_version: crafted_beginning_version,
+            crafted_beginning_version_range: crafted_beginning_version_range,
             kubejs_version        : kubejs_version,
     ]
     inputs.properties replaceProperties
